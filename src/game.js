@@ -1,3 +1,4 @@
+import {arena,badge,finish,burst} from './arena.js'
 import missions from './missions.json'
 let index=0, hint=false, parked=null
 import * as T from 'three'
@@ -6,7 +7,7 @@ import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js'
 import {Chess} from 'chess.js'
 const $=id=>document.getElementById(id),stage=$('stage'),game=new Chess(),names={p:'Peón',r:'Torre',n:'Caballo',b:'Alfil',q:'Reina',k:'Rey'},tips={p:'Avanza una casilla o dos al salir. Captura en diagonal.',n:'Salta en L, dos casillas y una hacia un lado. Puede pasar sobre otras piezas.',b:'Recorre diagonales libres. Siempre se queda en el mismo color.',r:'Avanza en línea recta por filas y columnas libres.',q:'Combina torre y alfil. Se mueve en rectas y diagonales.',k:'Da un paso en cualquier dirección sin entrar en jaque. También puede enrocar.'}
 for(let k in names)$('kind').add(new Option(names[k],k))
-for(let i=0;i<400;i++)$('stars').insertAdjacentHTML('beforeend','<span style="width:2px;height:2px;top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;opacity:'+Math.random()*.65+'"></span>')
+for(let i=0;i<125;i++)$('stars').insertAdjacentHTML('beforeend','<span style="width:2px;height:2px;top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;opacity:'+Math.random()*.65+'"></span>')
 let renderer,flat=false,stepSize,ox,oy
 try{renderer=new T.WebGLRenderer({alpha:true,antialias:true})}catch{
 flat=true
@@ -36,7 +37,7 @@ stage.prepend(renderer.domElement)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.05,100),ray=new T.Raycaster(),loader=new GLTFLoader(),models={},custom={},pieces=new T.Group(),marks=new T.Group(),duel=new T.Group(),tiles=[],cyan=0x49eeff,violet=0xb279ff
 scene.add(pieces,marks,duel,new T.HemisphereLight(0xf1f6ff,0x829cdf,2))
 function sun(x,y,z,c,p){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)}
-sun(-4,8,5,0xfff2da,2.3);sun(3,4,-6,0xb6caff,3)
+sun(3,4,-6,0xb6caff,3)
 function mesh(g,c,x,y,z,parent=scene,lit=true){
 let m=new T.Mesh(g,lit?new T.MeshStandardMaterial({color:c,metalness:.28,roughness:.36}):new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);m.owned=true;parent.add(m);return m}
 const box=(a,b,c)=>new T.BoxGeometry(a,b,c),disc=(r,h)=>new T.CylinderGeometry(r,r,h,40)
@@ -46,6 +47,7 @@ for(let [size,y,h,c] of [[8.63,-.38,.24,0x0b1020],[8.59,-.24,.035,cyan],[8.61,-.
 const xyz=s=>new T.Vector3(s.charCodeAt(0)-100.5,0,4.5-Number(s[1]))
 for(let x=0;x<8;x++)for(let z=0;z<8;z++){
 let m=mesh(box(.985,.1,.985),(x+z)%2?0x20314c:0x8098ae,x-3.5,-.05,z-3.5,board);m.name='abcdefgh'[x]+(8-z);tiles.push(m)}
+if(!flat)arena(scene,board,renderer,tiles)
 if(!flat)for(let i=0;i<8;i++)for(let dir of [-1,1])for(let axis of [0,1]){
 let c=document.createElement('canvas');c.width=c.height=96;let ctx=c.getContext('2d');ctx.font='bold 72px sans-serif';ctx.textAlign='center';ctx.fillStyle='#e5faff';ctx.fillText(axis?8-i:'abcdefgh'[i],48,73)
 let o=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));o.renderOrder=2;o.scale.setScalar(.24);o.position.set(axis?dir*4.16:i-3.5,.02,axis?i-3.5:dir*4.16);scene.add(o)}
@@ -58,7 +60,7 @@ function camera(){
 renderSoon()
 let w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(w,h,false);if(flat){planar();return}cam.aspect=w/h;cam.updateProjectionMatrix()
 if(overhead){cam.position.set(0,15.6,flipped?-.01:.01).multiplyScalar(Math.max(1,1/cam.aspect));cam.lookAt(0,0,0);return}
-cam.position.set(0,13,flipped?-7:7).multiplyScalar(Math.max(1.08,1.16/cam.aspect));cam.lookAt(0,0,flipped?-.4:.4)}
+cam.position.set(0,11.45,flipped?-9.5:9.5).multiplyScalar(Math.max(1.04,1.205/cam.aspect));cam.lookAt(0,0,flipped?-.4:.4)}
 new ResizeObserver(camera).observe(stage);camera()
 function load(key){
 if(key.startsWith('wq'))return Promise.resolve(null)
@@ -68,7 +70,8 @@ function body(key,data){
 let group=new T.Group(),c=key[0]=='w'?cyan:violet,ht=key[2]=='g'?1.6:heights[key[1]]
 if(data){
 let obj=clone(data.scene),bounds=new T.Box3().setFromObject(obj),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=Math.min(ht/size.y,(key[2]=='g'?2:.85)/Math.max(size.x,size.z))
-obj.scale.multiplyScalar(scale);obj.position.add(new T.Vector3(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale));group.add(obj)
+obj.scale.multiplyScalar(scale);obj.position.add(new T.Vector3(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale));obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(!custom[key])finish(m,key[0])}})
+group.add(obj)
 if(data.animations.length){group.mixer=new T.AnimationMixer(obj);group.clips=data.animations}
 }else{
 let q=key[1]=='q'
@@ -90,9 +93,11 @@ if(m){let d=mesh(disc(p?.43:.097,.02),m.captured?0xff764f:cyan,t.position.x,.01,
 if(!p)continue
 let holder=new T.Group();holder.position.copy(xyz(s));holder.name=s;pieces.add(holder)
 mesh(disc(.36,.05),0x111928,0,.032,0,holder);ring(holder,.34,p.color=='w'?cyan:violet,.06)
+if(overhead){holder.add(badge(p.color+p.type));continue}
 let key=p.color+p.type+'t'
 Promise.resolve(custom[key]||load(key)).then(data=>{if(g!==gen)return;let o=body(key,data);o.position.y=.061;o.rotation.y=p.color=='w'?Math.PI:0;holder.add(o);renderSoon()})
 }
+document.body.dataset.turn=game.turn()
 let turn=game.turn()=='w'?'ORBI':'Blackout'
 $('status').textContent=game.isCheckmate()?'Mate · '+(game.turn()=='w'?'Blackout':'ORBI')+' gana':game.isDraw()?'Tablas':game.inCheck()?'Jaque · '+turn:'Turno de '+turn
 $('tip').textContent=selected?(({wn:'KINETRIX · Caballo',wp:'SEED · Peón',wk:'GAIA · Rey',wq:'QUANTUM · Reina',bn:'Fracture Rider · Caballo',bp:'Null Seed · Peón',bk:'Null GAIA · Rey',bq:'Null QUANTUM · Reina'})[game.get(selected).color+game.get(selected).type]||names[game.get(selected).type])+' · '+tips[game.get(selected).type]:game.isGameOver()?'Partida terminada':game.history().length?'':'Toca una pieza para descubrir sus movimientos'
@@ -119,10 +124,11 @@ function animate(ms,fn){return new Promise(resolve=>{let start=performance.now()
 function lock(v){busy=v;for(let id of ['view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
 async function fight(a,b,target){
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
-let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target),end=focus.clone().add(new T.Vector3(.35,2.4,sign*4.6))
+let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target),end=focus.clone().add(new T.Vector3(.35,2.35,sign*4.6).multiplyScalar(Math.max(1,1.12/cam.aspect)))
 duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=a=='wn'?Math.PI*.93:Math.PI/2;r.rotation.y=b=='wn'?0:-Math.PI/2
-pieces.visible=false;marks.visible=false
+scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;marks.visible=false
 let energy=a[0]=='b'?violet:({k:0x72ff9f,q:0xe699ff,n:0xffba49}[a[1]]||cyan)
+const impact=burst(duel,energy)
 let halo=ring(duel,.82,energy,.8),wave=ring(duel,.7,energy,.04)
 $('tip').textContent=({wn:'KINETRIX',wk:'GAIA',wq:'QUANTUM',wp:'SEED',bn:'FRACTURE RIDER',bp:'NULL SEED',bk:'NULL GAIA',bq:'NULL QUANTUM'}[a]||names[a[1]])+'   ✦   '+target.toUpperCase()
 let aura=ring(duel,1.48,energy,.035),bolt=mesh(new T.OctahedronGeometry(1),0xffffff,0,1,0,duel,false),light=new T.PointLight(a[0]=='w'?cyan:violet,0,5);light.position.set(0,1,1);duel.add(light)
@@ -130,8 +136,9 @@ for(let [i,o] of [l,r].entries())if(o.mixer)o.mixer.clipAction(o.clips.find(c=>(
 let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2?energy:0xfff9da,0,0,0,duel,false))
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 await animate($('mode').selectedIndex==1?900:3100,t=>{
+impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*5),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
-cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*1.9;cam.lookAt(new T.Vector3(0,0,.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
+cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*1.9;cam.lookAt(new T.Vector3(0,0,overhead?0:.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
 l.position.set(-.94+.88*rush,.08+(a[1]=='n'?.52:.14)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
 l.rotation.x=.28*rush;r.rotation.x=-hit*1.3
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
@@ -140,7 +147,7 @@ halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u
 aura.scale.setScalar(u);bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*14)*.44);light.intensity=bolt.scale.x*26
 sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
 })
-clear(duel);pieces.visible=marks.visible=true;camera()}
+scene.children.forEach(o=>{if(o.isSprite)o.visible=true});impact.dispose();clear(duel);pieces.visible=marks.visible=true;camera()}
 let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()
 function think(){
 let id=++serial;if(!computer())return
@@ -160,12 +167,28 @@ if(flat){}else if(m.captured&&$('mode').selectedIndex!=2)await fight(m.color+m.p
 else{let o=pieces.getObjectByName(m.from);await animate(250,t=>{o.position.lerpVectors(xyz(m.from),xyz(m.to),t);o.position.y=Math.sin(Math.PI*t)*.28})}
 game.move(m)
 }finally{lock(false);draw();think()}}
+let hovered
+renderer.domElement.onpointermove=e=>{
+ if(flat||busy||computer()||game.isGameOver()||e.pointerType!=='mouse')return
+ const rect=renderer.domElement.getBoundingClientRect()
+ ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-2*(e.clientY-rect.top)/rect.height),cam)
+ const tile=ray.intersectObjects(tiles)[0]?.object
+ if(hovered===tile)return
+ renderer.domElement.onpointerleave()
+ if(!tile)return
+ hovered=tile;tile.base=tile.material.color.clone();tile.material.color.lerp(new T.Color(0x96faff),.21)
+ renderer.domElement.style.cursor=game.get(tile.name)?.color===game.turn()||selected?'pointer':'default'
+ renderSoon()
+}
+renderer.domElement.onpointerleave=()=>{if(hovered){hovered.material.color.copy(hovered.base);hovered=null;renderSoon()}}
 renderer.domElement.onclick=e=>{
+renderer.domElement.onpointerleave()
+
 if(busy||computer()||game.isGameOver())return
 let rect=renderer.domElement.getBoundingClientRect()
 ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-2*(e.clientY-rect.top)/rect.height),cam)
 let s=ray.intersectObjects(tiles)[0]?.object.name
-if(!flat&&!selected){let hit=ray.intersectObjects(pieces.children,true)[0]?.object;if(hit){while(hit.parent&&hit.parent!==pieces)hit=hit.parent;if(game.get(hit.name)?.color===game.turn())s=hit.name}}
+if(!flat&&!overhead&&!selected){let hit=ray.intersectObjects(pieces.children,true)[0]?.object;if(hit){while(hit.parent&&hit.parent!==pieces)hit=hit.parent;if(game.get(hit.name)?.color===game.turn())s=hit.name}}
 if(flat){let x=Math.floor((e.clientX-rect.left-ox)/stepSize),y=Math.floor((e.clientY-rect.top-oy)/stepSize);if(x<0||y<0||x>7||y>7)return;s=tiles[(flipped?7-x:x)*8+(flipped?7-y:y)].name}
 if(!s)return
 let ms=selected?game.moves({square:selected,verbose:true}).filter(m=>m.to==s):[]
@@ -176,7 +199,7 @@ else if(ms.length)move(ms[0])
 else{selected=game.get(s)?.color==game.turn()&&s!=selected?s:null;draw()}}
 $('demo').onclick=async()=>{if(busy){skip=true;return}if(computer())return;lock(true);try{await fight('wn','bp','e4')}finally{lock(false);draw()}}
 $('view').hidden=flat
-$('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera()}
+$('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera();draw()}
 $('flip').onclick=()=>{flipped=!flipped;camera()}
 $('undo').onclick=()=>{serial++;game.undo();if(computer())game.undo();selected=null;draw();think()}
 $('newGame').onclick=()=>$('setup').showModal()

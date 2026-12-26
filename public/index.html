@@ -4,10 +4,10 @@
 #stars:before{content:"";position:absolute;width:60vw;height:60vw;border-radius:50%;top:26%;left:-42%;background:radial-gradient(circle at 20% 60%,#030818 48%,#104268 75%,#83ffff 84%);box-shadow:4px -4px 18px #69eaff,0 0 95px #1579cc}#stars:after{content:"";position:absolute;width:59vw;height:14vw;right:-16%;top:18%;border:1px solid #c59aff44;border-radius:50%;transform:rotate(-34deg);box-shadow:0 0 30px #9052ea33}
 #level,#path,#assist{color:#84f8ff}#goal{font-size:17px;color:white}#tip{text-shadow:0 2px 5px black}#learn{background:linear-gradient(110deg,#123650,#251846);font-weight:bold}aside{backdrop-filter:blur(14px)}@media(max-width:850px){#stage{height:calc(100vw + 110px);max-height:none}#tip{font-size:14px}} #view{font-size:13px}#tip{line-height:1.25}footer button{background:#0a1629ed}button:focus-visible,select:focus-visible{outline:2px solid cyan}
 @media(max-width:540px){#assets{font-size:0}#assets:after{content:"GLB";font-size:12px}header{padding:0 2%}header button{padding:8px}#stage{max-height:78vh;min-height:340px}}
-</style>
-<div id=stars></div><header><b><span id=logo></span> ORBI <small>　/　NEXUS CHESS</small></b><div><button id=assets>◇ Modelos GLB</button> <button id=newGame>＋ Nueva partida</button></div></header>
+</style><link rel="stylesheet" href="/arena.css">
+<div id=stars></div><header><b><span id=logo></span> ORBI <small>NEXUS CHESS</small></b><div><button id=assets>◇ Modelos GLB</button> <button id=newGame>＋ Nueva partida</button></div></header>
 <main><div id=stage><div id=tip aria-live=polite></div><footer><button id=flip>↻ Girar</button><button id=view>Vista táctica</button><button id=undo>↶ Deshacer</button></footer></div>
-<aside><small><i>◆</i>　NEXUS CHESS</small><h1 id=status>Turno de ORBI</h1>
+<aside><small><i>✦</i>　ÓRBITA GAIA　 ·　 V0.4</small><h1 id=status>Turno de ORBI</h1>
 <section id=teams><div class="row purple"><span class=avatar>♚</span><strong>THE BLACKOUT</strong><span id=dark></span></div><br><div class=row><i class=avatar>♔</i><strong>ORBI</strong><i id=light></i></div></section>
 <button id=learn style="width:100%;margin-bottom:12px;color:#86f6ff">✦ Misión · Salto del caballo</button><section hidden id=academy><small id=level></small><p id=goal></p><p id=path></p><div class=row><button id=prev aria-label="Anterior">‹</button><button id=assist></button></div></section><section id=log><div class=row><label>Movimientos</label><small id=count></small></div><div id=moves></div></section>
 <section><label>Capturas</label><select id=mode><option>Cinemáticas</option><option>Rápidas</option><option>Ajedrez puro</option></select><button class=primary id=demo>▷　Ver duelo de muestra</button></section>

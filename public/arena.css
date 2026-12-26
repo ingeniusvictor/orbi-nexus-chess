@@ -1,0 +1,37 @@
+body{background:#030815;color:#f4f8ff;font-family:"Segoe UI",system-ui,sans-serif}
+#stars{background:linear-gradient(0deg,#0204165c,transparent 50%),url('/orbit.webp') 35% center/cover no-repeat}
+#stars::before,#stars::after{display:none}
+@media(prefers-reduced-motion:no-preference){
+#stars span:nth-child(3n){box-shadow:0 0 5px 2px #8dfcff;animation:pulse 5s ease-in-out infinite alternate}
+#stars span:nth-child(5n){animation-delay:-3s;box-shadow:0 0 5px 1px #ffa1ff}
+@keyframes pulse{to{opacity:.08;transform:translateY(-9px)}}}
+header{height:68px;background:linear-gradient(180deg,#030817ed,#03081766);backdrop-filter:blur(10px)}
+header small{margin-left:17px;padding-left:19px;border-left:1px solid #a0dfff55;font:600 13px system-ui;letter-spacing:4px;color:white}
+header b{font-size:19px}
+#logo{box-shadow:0 0 15px #19caff5c}
+button,select{background:#0b1428cd;border-color:#9ccaff3b}
+button:hover{box-shadow:0 0 16px #72faff26}
+#newGame,button.primary{background:linear-gradient(110deg,#b7ffff,#46e4ff);color:#04172a;font-weight:700}
+aside{border:1px solid #a6ceff44;box-shadow:0 24px 65px #0008,inset 0 1px #c4eaff44;background:linear-gradient(145deg,#12243ae8,#050917eb 74%);backdrop-filter:blur(22px)}
+aside>small{color:#9ceaff}
+#teams .row{padding:6px;border:1px solid transparent;border-radius:12px}
+#teams br{display:none}
+#teams .purple{margin-bottom:5px}
+[data-turn=w] #teams .row:last-child,[data-turn=b] #teams .purple{background:linear-gradient(100deg,#39f5ff20,transparent);border-color:#76f8ff5c}
+[data-turn=b] #teams .purple{background:linear-gradient(100deg,#bd69ff30,transparent);border-color:#bd69ff88}
+.avatar{color:#80fbff;background:#0e384c}
+.purple .avatar{background:#30204e;color:#dea7ff}
+#stage{height:calc(100dvh - 73px)}
+#tip:not(:empty){width:fit-content;max-width:96%;left:50%;transform:translateX(-50%);background:#060d20dc;border:1px solid #8df6ff35;border-radius:14px;padding:7px 15px;font-size:14px;top:5px;z-index:1}
+footer{justify-content:center;gap:6px}
+footer button{font:500 14px system-ui;backdrop-filter:blur(8px);padding:9px 15px}
+section{padding:12px 0}
+#moves{height:74px}
+@media(max-width:850px){
+#stage{height:calc(100vw + 96px);max-height:78dvh}
+header{height:58px}
+footer button{font-size:12px;padding:7px}
+#tip:not(:empty){font-size:12px;width:95%;padding:5px}
+aside{max-width:560px}
+}
+#tip:not(:empty){width:max-content;max-width:96%} @media(max-width:850px){#tip:not(:empty){width:95%}}
