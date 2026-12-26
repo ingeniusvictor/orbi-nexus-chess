@@ -1,3 +1,4 @@
+import {rig,labels} from './rig.js'
 import {arena,badge,finish,burst} from './arena.js'
 import missions from './missions.json'
 let index=0, hint=false, parked=null
@@ -69,7 +70,9 @@ const heights={p:.62,r:.81,n:.87,b:.92,q:1.04,k:1.15}
 function body(key,data){
 let group=new T.Group(),c=key[0]=='w'?cyan:violet,ht=key[2]=='g'?1.6:heights[key[1]]
 if(data){
-let obj=clone(data.scene),bounds=new T.Box3().setFromObject(obj),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=Math.min(ht/size.y,(key[2]=='g'?2:.85)/Math.max(size.x,size.z))
+let obj=clone(data.scene)
+if(key.endsWith('g')&&!custom[key])group.pose=rig(obj,key)
+let bounds=new T.Box3().setFromObject(obj,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=Math.min(ht/size.y,(key[2]=='g'?2:.85)/Math.max(size.x,size.z))
 obj.scale.multiplyScalar(scale);obj.position.add(new T.Vector3(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale));obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(!custom[key])finish(m,key[0])}})
 group.add(obj)
 if(data.animations.length){group.mixer=new T.AnimationMixer(obj);group.clips=data.animations}
@@ -121,11 +124,12 @@ $('count').textContent=hist.length+' jugadas';$('moves').textContent=hist.map((a
 $('undo').disabled=!hist.length||busy
 }
 function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.min(1,(now-start)/ms);fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
-function lock(v){busy=v;for(let id of ['view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
-async function fight(a,b,target){
+function lock(v){busy=v;for(let id of ['lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
+async function fight(a,b,target,slow=false){
+try{
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
 let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target),end=focus.clone().add(new T.Vector3(.35,2.35,sign*4.6).multiplyScalar(Math.max(1,1.12/cam.aspect)))
-duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=a=='wn'?Math.PI*.93:Math.PI/2;r.rotation.y=b=='wn'?0:-Math.PI/2
+duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=Math.PI/2-.33;r.rotation.y=-Math.PI/2+.36
 scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;marks.visible=false
 let energy=a[0]=='b'?violet:({k:0x72ff9f,q:0xe699ff,n:0xffba49}[a[1]]||cyan)
 const impact=burst(duel,energy)
@@ -135,19 +139,23 @@ let aura=ring(duel,1.48,energy,.035),bolt=mesh(new T.OctahedronGeometry(1),0xfff
 for(let [i,o] of [l,r].entries())if(o.mixer)o.mixer.clipAction(o.clips.find(c=>(i?/hit/i:/attack/i).test(c.name))||o.clips[0]).play()
 let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2?energy:0xfff9da,0,0,0,duel,false))
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
-await animate($('mode').selectedIndex==1?900:3100,t=>{
+$('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
+await animate(slow?9000:$('mode').selectedIndex==1?1100:4400,t=>{
 impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*5),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
 cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*1.9;cam.lookAt(new T.Vector3(0,0,overhead?0:.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
-l.position.set(-.94+.88*rush,.08+(a[1]=='n'?.52:.14)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
-l.rotation.x=.28*rush;r.rotation.x=-hit*1.3
+l.position.set(-.94+.73*rush,.08+(a[1]=='n'?.34:.09)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
+l.pose?.(t,true);r.pose?.(t,false);l.rotation.x=.1*rush;r.rotation.x=-hit*.73
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
 aura.scale.setScalar(u);bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*14)*.44);light.intensity=bolt.scale.x*26
 sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
 })
-scene.children.forEach(o=>{if(o.isSprite)o.visible=true});impact.dispose();clear(duel);pieces.visible=marks.visible=true;camera()}
+impact.dispose()
+} catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
+duel.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})
+scene.children.forEach(o=>{if(o.isSprite)o.visible=true});clear(duel);pieces.visible=marks.visible=true;camera()}}
 let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()
 function think(){
 let id=++serial;if(!computer())return
@@ -197,7 +205,20 @@ if(lesson&&s!=missions[index][2]&&!ms.some(m=>m.to==missions[index][3])){$('tip'
 if(ms.length>1){$('prom').innerHTML='<h2>Promoción</h2>';for(let m of ms){let b=document.createElement('button');b.textContent=names[m.promotion];b.onclick=()=>{$('prom').close();move(m)};$('prom').append(b)}$('prom').showModal()}
 else if(ms.length)move(ms[0])
 else{selected=game.get(s)?.color==game.turn()&&s!=selected?s:null;draw()}}
-$('demo').onclick=async()=>{if(busy){skip=true;return}if(computer())return;lock(true);try{await fight('wn','bp','e4')}finally{lock(false);draw()}}
+$('lab').hidden=flat
+for(const [key,name] of Object.entries(labels))for(const id of ['atk','def'])$(id).add(new Option(name,key))
+$('def').value='bp'
+$('atk').onchange=()=>{
+ const c=$('atk').value[0]
+ for(const o of $('def').options)o.disabled=o.value[0]===c
+ if($('def').value[0]===c)$('def').value=c==='w'?'bp':'wn'
+}
+$('atk').onchange()
+$('lab').onclick=()=>{if(!busy&&!computer())$('arena').showModal()}
+$('watch').onclick=()=>{$('arena').close();preview($('atk').value,$('def').value,$('slow').checked)}
+$('demo').onclick=()=>preview('wn','bp',false)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&busy)skip=true})
+async function preview(a,b,slow){if(busy){skip=true;return}if(computer())return;lock(true);try{await fight(a,b,'e4',slow)}finally{lock(false);draw()}}
 $('view').hidden=flat
 $('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera();draw()}
 $('flip').onclick=()=>{flipped=!flipped;camera()}
@@ -219,3 +240,4 @@ $('prev').onclick=()=>{if(index&&!busy)enter(index-1)}
 $('assist').onclick=()=>{if(busy)return;if(game.history().length)return index==6?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
 $('info').textContent=flat?'2D':'3D · WebGL 2'
 draw()
+

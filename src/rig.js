@@ -1,0 +1,76 @@
+import * as T from 'three'
+export const labels={wn:'KINETRIX',wp:'SEED',wk:'GAIA',wb:'Alfil ORBI',wr:'Torre ORBI',bn:'Fracture Rider',bp:'Null Seed',bk:'Null GAIA',bb:'Alfil Null',br:'Torre Null',bq:'Null QUANTUM'}
+// Hip, neck, shoulder half-span, shoulder and elbow heights, depth and arm travel.
+const profiles={
+ wn:[.49,.78,.14,.72,.58,0,1],bn:[.47,.76,.15,.71,.62,.055,.32],
+ wp:[.34,.58,.18,.54,.43,-.074,.58],bp:[.35,.59,.18,.54,.42,-.057,.58],
+ wr:[.41,.81,.24,.74,.53,0,.45],br:[.41,.73,.24,.72,.54,0,.21],
+ wb:[.51,.79,.13,.72,.61,-.06,.24],bb:[.48,.77,.15,.72,.59,.08,.25],
+ wk:[.47,.73,.13,.66,.52,.13,0],bk:[.48,.69,.13,.65,.53,.05,0],bq:[.45,.74,.11,.69,.56,-.05,.1]
+}
+const fade=(v,m,r)=>{let t=T.MathUtils.clamp(.5+(v-m)/(2*r),0,1);return t*t*(3-2*t)}
+const cache=new Map()
+export function rig(obj,key){
+ const id=key.slice(0,2),src=obj.getObjectByProperty('isMesh',true)
+ if(!profiles[id]||!src||src.isSkinnedMesh)return null
+ const [hip,neck,sx,sy,ey,z,travel]=profiles[id]
+ let geo=cache.get(id)
+ if(!geo){
+  geo=src.geometry.clone()
+  if(id==='wn'){geo.rotateY(Math.PI/2);geo.translate(0,0,-.215)}
+  const p=geo.attributes.position,ids=[],weights=[]
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),d=p.getZ(i),u=Math.abs(x),a=x<0?3:7
+   let arm=fade(u,sx*.76+Math.max(0,sy-y)*.24,.034)*fade(y,Math.max(.23,ey-.196),.04)*(1-fade(y,sy+.07,.055))
+   let head=fade(y,neck,.04)
+   if(id[1]==='p'&&x>.17&&y>.21&&y<.64&&d>z)arm=1
+   if(id==='wn'&&d<-.085){arm=0;head=0}
+   if(id[1]==='k'||(x<0&&['wb','bb','bn'].includes(id))||id==='br')arm=0
+   if(id[1]==='k'&&(u>.08||y>.82))head=0
+   let elbow=id[1]==='p'&&x>0?0:1-fade(y,ey,.055)
+   let w=Array(11).fill(0)
+   w[a]=arm*(1-elbow);w[a+1]=arm*elbow;w[2]=(1-arm)*head
+   let rem=(1-arm)*(1-head),legs=id==='wn'?(1-fade(y,hip,.07))*fade(u,.024,.03):0
+   let knee=fade(y,.26,.045)
+   w[a+2]=rem*legs*knee;w[a+3]=rem*legs*(1-knee)
+   w[1]=rem*(1-legs)*fade(y,hip+.055,.09);w[0]=rem*(1-legs)-w[1]
+   const top=w.map((_,j)=>j).sort((a,b)=>w[b]-w[a]).slice(0,4)
+   let sum=top.reduce((s,j)=>s+w[j],0)
+   ids.push(...top);weights.push(...top.map(j=>Math.max(0,w[j])/sum))
+  }
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4))
+  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
+  cache.set(id,geo)
+ }
+ const skin=new T.SkinnedMesh(geo,src.material),bones=[],positions=[]
+ function bone(name,parent,x,y,d){
+  const o=new T.Bone();o.name=name
+  positions.push(new T.Vector3(x,y,d));o.position.copy(positions.at(-1))
+  if(parent>=0)o.position.sub(positions[parent])
+  ;(bones[parent]||skin).add(o);bones.push(o)
+ }
+ bone('Hips',-1,0,hip,z);bone('Spine',0,0,hip+.07,z);bone('Head',1,0,neck,z)
+ for(const s of [-1,1]){
+  let side=s<0?'R':'L',b=bones.length
+  bone(side+'Arm',1,s*sx,sy,z);bone(side+'Elbow',b,s*(sx+.062),ey,z)
+  bone(side+'Thigh',0,s*.09,hip,z);bone(side+'Shin',b+2,s*.14,.26,z)
+ }
+ skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
+ src.parent.add(skin);src.removeFromParent()
+ return (t,attack)=>{
+  const ramp=(a,b)=>fade(t,(a+b)/2,(b-a)/2)
+  let guard=ramp(.08,.26)-ramp(.4,.54),swing=ramp(.397,.52)-ramp(.57,.76)
+  const hit=attack?0:ramp(.51,.61),strike=attack?swing:0
+  const brace=attack?guard:guard+swing
+  bones[1].rotation.set(.12*guard+.18*strike-.36*hit,.24*strike-.25*guard+.19*hit,hit*.1)
+  bones[2].rotation.set(-.12*guard-.17*strike-.16*hit,.12*guard-.14*strike,0)
+  bones[3].rotation.set(-travel*(.4*guard+1.45*strike),0,-travel*.22*guard)
+  bones[4].rotation.x=-travel*(.92*guard+.09*strike)
+  bones[7].rotation.set(travel*(-.65*brace+.33*strike),0,travel*.21*brace)
+  bones[8].rotation.x=-travel*.5*brace
+  if(id==='wn'){
+   bones[5].rotation.x=-.55*strike-.12*guard;bones[6].rotation.x=.28*strike+.2*guard
+   bones[9].rotation.x=.28*strike;bones[10].rotation.x=.7*strike
+  }
+ }
+}
