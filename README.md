@@ -1,5 +1,6 @@
-# ORBI Nexus Chess
+# ORBI Nexus Chess · 0.3.1
+Prototipo educativo de ajedrez del multiverso ORBI. Academia de siete misiones, partida local o contra dos niveles de IA, duelos en WebGL 2 y tablero alternativo 2D.
 
-Ajedrez en el multiverso de las energías ORBI. Las capturas activan duelos entre guardianes y la Academia enseña cómo se mueve cada pieza. El resultado siempre depende de las reglas del ajedrez.
+Con Node 22 o posterior, ejecutar `npm ci` y `npm run dev`. Para validar el contenido ejecutar `npm test`. Vercel compila con `npm run build` y publica `public`. Sin servicios externos en tiempo de juego.
 
-Prototipo educativo en desarrollo. Los modelos y personajes ORBI se incluyen para el juego. Las licencias de las dependencias se conservan por separado.
+Ver [canon y estado de los modelos](docs/ORBI_CANON.md). Las licencias de Three.js y chess.js están en public.
