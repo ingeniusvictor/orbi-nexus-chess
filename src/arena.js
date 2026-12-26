@@ -7,34 +7,6 @@ export function arena(scene,board,renderer,tiles){
  scene.environment=pm.fromScene(room,.055).texture
  scene.environmentIntensity=.65
  pm.dispose();room.dispose()
- const plate=new RoundedBoxGeometry(.987,.13,.987,2,.027)
- for(const tile of tiles){
-  tile.geometry.dispose();tile.geometry=plate;tile.position.y=-.065
-  tile.material.metalness=.38;tile.material.roughness=.32
-  tile.material.color.set(tile.material.color.getHex()==0x20314c?0x10223d:0x718fa7)
-  tile.receiveShadow=true
- }
- const bar=(w,h,d,x,y,z,color,glow=false)=>{
-  let m=new T.Mesh(new RoundedBoxGeometry(w,h,d,1,.035),glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.25,metalness:.8}))
-  m.position.set(x,y,z);board.add(m);return m
- }
- bar(8.75,.24,8.75,0,-.45,0,0x283958)
- bar(8.69,.08,8.69,0,-.307,0,0x38eaff,true)
- for(const side of [-1,1]){
-  let c=side>0?0x66fcff:0xc787ff
-  for(const axis of [0,1]){
-   const rail=(w,h,d,x,y,z,col,lit)=>axis?bar(d,h,w,z,y,x,col,lit):bar(w,h,d,x,y,z,col,lit)
-   rail(8.62,.16,.34,0,-.071,side*4.18,0x18233d)
-   rail(8.52,.027,.023,0,.012,side*4.024,0xc9a463,true)
-   rail(8.59,.032,.04,0,.014,side*4.335,c,true)
-   for(let k=-3;k<=3;k++)rail(.054,.02,.11,k,.018,side*4.25,0xa2bfea,true)
-  }
-  for(const x of [-4.18,4.18]){
-   bar(.38,.17,.38,x,.021,side*4.18,0xe6b474)
-   let jewel=new T.Mesh(new T.OctahedronGeometry(.15),new T.MeshBasicMaterial({color:c}))
-   jewel.position.set(x,.14,side*4.18);board.add(jewel)
-  }
- }
  const light=new T.DirectionalLight(0xfff2dc,2.6)
  light.position.set(-4,8,5);scene.add(light)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -103,3 +75,4 @@ export function burst(duel,color){
  attr.needsUpdate=true
  },dispose(){tex.dispose();flash.material.dispose()}}
 }
+

@@ -1,3 +1,4 @@
+import {nexus,routes} from './nexus.js'
 import {rig,labels} from './rig.js'
 import {arena,badge,finish,burst} from './arena.js'
 import missions from './missions.json'
@@ -44,24 +45,24 @@ let m=new T.Mesh(g,lit?new T.MeshStandardMaterial({color:c,metalness:.28,roughne
 const box=(a,b,c)=>new T.BoxGeometry(a,b,c),disc=(r,h)=>new T.CylinderGeometry(r,r,h,40)
 function ring(p,r,c,y){let m=mesh(new T.TorusGeometry(r,.014,6,48),c,0,y,0,p,false);m.rotation.x=Math.PI/2;return m}
 let board=new T.Group();scene.add(board)
-for(let [size,y,h,c] of [[8.63,-.38,.24,0x0b1020],[8.59,-.24,.035,cyan],[8.61,-.135,.18,0x243250],[8.12,-.052,.015,0xd4ac69]])mesh(box(size,h,size),c,0,y,0,board)
 const xyz=s=>new T.Vector3(s.charCodeAt(0)-100.5,0,4.5-Number(s[1]))
 for(let x=0;x<8;x++)for(let z=0;z<8;z++){
 let m=mesh(box(.985,.1,.985),(x+z)%2?0x20314c:0x8098ae,x-3.5,-.05,z-3.5,board);m.name='abcdefgh'[x]+(8-z);tiles.push(m)}
-if(!flat)arena(scene,board,renderer,tiles)
+let updateArena,signal=""
+if(!flat){arena(scene,board,renderer,tiles);updateArena=nexus(board,tiles)}
 if(!flat)for(let i=0;i<8;i++)for(let dir of [-1,1])for(let axis of [0,1]){
 let c=document.createElement('canvas');c.width=c.height=96;let ctx=c.getContext('2d');ctx.font='bold 72px sans-serif';ctx.textAlign='center';ctx.fillStyle='#e5faff';ctx.fillText(axis?8-i:'abcdefgh'[i],48,73)
 let o=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));o.renderOrder=2;o.scale.setScalar(.24);o.position.set(axis?dir*4.16:i-3.5,.02,axis?i-3.5:dir*4.16);scene.add(o)}
 let overhead=false,lesson=false,selected=null,flipped=false,busy=false,ai=1,human='w',serial=0,skip=false
 let frame=0
 function renderSoon(){
- if(!flat&&!frame)frame=requestAnimationFrame(()=>{frame=0;renderer.render(scene,cam)})
+ if(!flat&&!frame)frame=requestAnimationFrame(()=>{frame=0;if(updateArena(performance.now(),signal,overhead))renderSoon();renderer.render(scene,cam)})
 }
 function camera(){
 renderSoon()
 let w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(w,h,false);if(flat){planar();return}cam.aspect=w/h;cam.updateProjectionMatrix()
 if(overhead){cam.position.set(0,15.6,flipped?-.01:.01).multiplyScalar(Math.max(1,1/cam.aspect));cam.lookAt(0,0,0);return}
-cam.position.set(0,11.45,flipped?-9.5:9.5).multiplyScalar(Math.max(1.04,1.205/cam.aspect));cam.lookAt(0,0,flipped?-.4:.4)}
+cam.position.set(0,10.3,flipped?-10.7:10.7).multiplyScalar(Math.max(1.06,1.28/cam.aspect));cam.lookAt(0,0,flipped?-.4:.4)}
 new ResizeObserver(camera).observe(stage);camera()
 function load(key){
 if(key.startsWith('wq'))return Promise.resolve(null)
@@ -84,11 +85,13 @@ if(q)for(let i=-2;i<=2;i++)mesh(new T.ConeGeometry(.072,.25,5),0xffd375,i*.1,ht*
 }
 return group}
 let gen=0
-function clear(group){group.traverse(m=>{if(m.owned){m.geometry.dispose();m.material.dispose()}});group.clear()}
+function clear(group){group.traverse(m=>{if(m.owned){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();m.material.dispose()}});group.clear()}
 function draw(){
 renderSoon()
 let g=++gen;clear(pieces);clear(marks)
 let moves=selected?game.moves({square:selected,verbose:true}):[],last=game.history({verbose:true}).at(-1)
+signal=selected||last?.to||"e4"
+if(!flat&&!overhead&&selected)routes(marks,selected,moves,xyz)
 if(flat)planar();else for(let t of tiles){
 let s=t.name,p=game.get(s),m=moves.find(a=>a.to==s)
 t.material.emissive.set(s==selected?0x009999:m?.captured?0x9f2333:m?0x006464:p?.type=='k'&&p.color==game.turn()&&game.inCheck()?0xba1020:[last?.from,last?.to].includes(s)?0x605521:0)
@@ -180,7 +183,7 @@ renderer.domElement.onpointermove=e=>{
  if(flat||busy||computer()||game.isGameOver()||e.pointerType!=='mouse')return
  const rect=renderer.domElement.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-2*(e.clientY-rect.top)/rect.height),cam)
- const tile=ray.intersectObjects(tiles)[0]?.object
+ const tile=ray.intersectObjects(tiles,false)[0]?.object
  if(hovered===tile)return
  renderer.domElement.onpointerleave()
  if(!tile)return
@@ -195,7 +198,7 @@ renderer.domElement.onpointerleave()
 if(busy||computer()||game.isGameOver())return
 let rect=renderer.domElement.getBoundingClientRect()
 ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-2*(e.clientY-rect.top)/rect.height),cam)
-let s=ray.intersectObjects(tiles)[0]?.object.name
+let s=ray.intersectObjects(tiles,false)[0]?.object.name
 if(!flat&&!overhead&&!selected){let hit=ray.intersectObjects(pieces.children,true)[0]?.object;if(hit){while(hit.parent&&hit.parent!==pieces)hit=hit.parent;if(game.get(hit.name)?.color===game.turn())s=hit.name}}
 if(flat){let x=Math.floor((e.clientX-rect.left-ox)/stepSize),y=Math.floor((e.clientY-rect.top-oy)/stepSize);if(x<0||y<0||x>7||y>7)return;s=tiles[(flipped?7-x:x)*8+(flipped?7-y:y)].name}
 if(!s)return
@@ -240,4 +243,3 @@ $('prev').onclick=()=>{if(index&&!busy)enter(index-1)}
 $('assist').onclick=()=>{if(busy)return;if(game.history().length)return index==6?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
 $('info').textContent=flat?'2D':'3D · WebGL 2'
 draw()
-
