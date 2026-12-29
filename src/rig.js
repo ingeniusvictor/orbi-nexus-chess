@@ -1,3 +1,4 @@
+import {exchange} from './choreography.js'
 import {character} from './personality.js'
 import * as T from 'three'
 export const labels={wn:'KINETRIX',wp:'SEED',wk:'GAIA',wb:'Alfil ORBI',wr:'Torre ORBI',bn:'Fracture Rider',bp:'Null Seed',bk:'Null GAIA',bb:'Alfil Null',br:'Torre Null',bq:'Null QUANTUM'}
@@ -58,7 +59,7 @@ export function rig(obj,key){
  }
  skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
  src.parent.add(skin);src.removeFromParent()
- return (t,attack,action='duel',seconds=0)=>{
+ return (t,attack,action='duel',seconds=0,opponent=null)=>{
   const persona=character(id,t,action,seconds)
   const combat=action==='duel'
   if(!combat)t=action==='guard'?.32:action==='idle'?.118:0
@@ -79,10 +80,24 @@ export function rig(obj,key){
   bones[3].rotation.x-=persona.arm*travel
   bones[4].rotation.x-=persona.arm*travel*.65
   bones[7].rotation.x-=persona.shield*travel
+
+  const beat=combat&&opponent?exchange(id,t,attack,opponent):null
+  if(beat){
+   spine.x+=beat.pitch;spine.y+=beat.yaw;spine.z+=beat.bank
+   head.x+=beat.gaze-.46*beat.pitch;head.y-=.38*beat.yaw
+   bones[3].rotation.x+=travel*beat.arm
+   bones[4].rotation.x+=travel*beat.elbow
+   bones[7].rotation.x+=travel*beat.shield
+  }
+  const kick=beat?.knee||0,stagger=beat?.stagger||0
+  bones[5].rotation.x=-.46*kick-.17*stagger
+  bones[6].rotation.x=.57*kick+.26*stagger
+  bones[9].rotation.x=.19*kick+.12*stagger
+  bones[10].rotation.x=.33*kick
   if(id==='wn'){
-   bones[5].rotation.x=-.55*strike-.12*guard;bones[6].rotation.x=.28*strike+.2*guard
-   bones[9].rotation.x=.28*strike;bones[10].rotation.x=.7*strike
+   bones[5].rotation.x-=.55*strike+.12*guard
+   bones[6].rotation.x+=.28*strike+.2*guard
+   bones[9].rotation.x+=.28*strike;bones[10].rotation.x+=.7*strike
   }
  }
 }
-

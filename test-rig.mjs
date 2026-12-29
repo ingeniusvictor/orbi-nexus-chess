@@ -13,7 +13,7 @@ for(const key of Object.keys(labels)){
  const pose=rig(parent,key+'g'),mesh=parent.children[0]
  assert.equal(mesh.skeleton.bones.length,11)
  for(const attack of [true,false]){
- pose(attack?.49:.65,attack);parent.updateMatrixWorld(true)
+ pose(attack?.49:.65,attack,'duel',0,'n');parent.updateMatrixWorld(true)
  let count=0
  for(let i=0;i<a.count;i++){
  const p=mesh.getVertexPosition(i,new T.Vector3())
@@ -22,6 +22,19 @@ for(const key of Object.keys(labels)){
  if(d>.001)count++
  }
  assert(count>100,key)
+ const rotations=()=>mesh.skeleton.bones.flatMap(b=>b.quaternion.toArray())
+ pose(.5,true,'victory')
+ const victory=rotations()
+ for(const rival of 'pnbrqk'){
+  for(const t of [.22,.296,.327,.394,.444,.516,.573,.71]){
+   pose(t,attack,'duel',0,rival)
+   assert.ok(rotations().every(Number.isFinite),key)
+  }
+ }
+ pose(.5,true,'victory')
+ assert.deepEqual(rotations(),victory)
+
  }
 }
 console.log('11 guardianes verificados en ataque y reacción')
+

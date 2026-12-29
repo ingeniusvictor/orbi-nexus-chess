@@ -285,7 +285,8 @@ const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||a
 const awaken=awakening(duel,stones,a[0],energy,a[1])
 const power=signature(duel,a[1],energy)
 impact=burst(duel,energy)
-const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,matchMedia('(prefers-reduced-motion: reduce)').matches,b[1])
+const reducedDuel=matchMedia("(prefers-reduced-motion: reduce)").matches
+const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,reducedDuel,b[1])
 $('sceneTitle').textContent=title+' · '+target.toUpperCase()
 $('film').hidden=false;stage.classList.add('cinematic')
 
@@ -303,10 +304,10 @@ if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
 impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
 direct(cam,l,r,t,height);ribbons(t,l,r)
-if(t<.76)l.pose?.(t,true)
+if(t<.76)l.pose?.(t,true,'duel',0,reducedDuel?null:b[1])
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
-r.pose?.(t,false)
+r.pose?.(t,false,'duel',0,reducedDuel?null:a[1])
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 awaken(t,l,r);power(t,l,r)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)

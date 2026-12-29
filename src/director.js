@@ -1,3 +1,4 @@
+import {footwork} from './choreography.js'
 import {barrier,reaction} from './barrier.js'
 import * as T from 'three'
 const v=(...p)=>new T.Vector3(...p)
@@ -22,10 +23,10 @@ export function motion(kind,t){
  const pose={x:-.94,y:.03,z:0,yaw:1.21,pitch:0,roll:0}
  switch(kind){
  case 'n':
-  pose.x+=-.15*wind+.81*dash;pose.y+=.63*leap+.08*swing
+  pose.x+=-.15*wind+.53*dash;pose.y+=.63*leap+.08*swing
   pose.z+=.22*leap;pose.yaw+=.58*leap;pose.roll+=.22*wind-.37*leap;break
  case 'p':
-  pose.x+=.76*dash-.16*wind;pose.y+=.065*swing
+  pose.x+=.56*dash-.16*wind;pose.y+=.065*swing
   pose.roll=.13*wind-.15*dash;pose.yaw+=.57*dash;break
  case 'r':
   pose.x+=.29*dash-.08*wind;pose.roll=.1*wind-.085*dash;pose.yaw+=.31*release;break
@@ -92,6 +93,11 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce,defend
   const hit=reaction(defender,t,reduce)
   r.position.set(hit.x,hit.y,hit.z)
   r.rotation.set(0,hit.yaw,hit.roll,'ZXY')
+  if(!reduce){
+   const step=footwork(kind,defender,t)
+   l.position.x+=step.advance;l.rotation.y+=step.pivot
+   r.position.x+=step.retreat;r.position.z-=step.sidestep;r.rotation.y+=step.turn
+  }
   absorb(t)
   emblem.rotation.z=.18*Math.sin(t*5)
   const floorSize=windowed(t,.03,.2,.84,.985)
@@ -99,7 +105,7 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce,defend
   const victory=windowed(t,.66,.765,.86,.97)
   const charge=reduce?0:windowed(t,.21,.39,.415,.54)
   const side=reduce?0:1.14*Math.sin(6*(t-.45))-.55*charge
-  const radius=(4.83-.46*charge-.75*strike-.86*victory)*Math.max(1,1.18/cam.aspect)
+  const radius=(4.83-.46*charge-.50*strike-.86*victory)*Math.max(1,1.18/cam.aspect)
   const offset=v(side*sign,(reduce?2.5:1.48+.64*Math.cos(t*8)+.43*strike+height*charge),sign*radius)
   cam.position.lerpVectors(base,focus.clone().add(offset),zoom)
   const aim=v(sign*(.12*strike-.27*charge-.68*victory),.82+(kind==='n'?.35*windowed(t,.34,.44,.45,.55):0),0)

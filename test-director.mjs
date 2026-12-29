@@ -13,3 +13,13 @@ for(const kind of Object.keys(techniques)){
 }
 assert.equal(signatures.size,6)
 console.log('6 trayectorias · 3006 muestras')
+import {footwork} from './src/choreography.js'
+import {reaction} from './src/barrier.js'
+for(const kind of Object.keys(techniques))for(const defender of Object.keys(techniques)){
+ for(let i=0;i<=100;i++){
+  const t=i/100,s=footwork(kind,defender,t)
+  const gap=reaction(defender,t).x+s.retreat-motion(kind,t).x-s.advance
+  assert.ok(gap>1.13)
+  if(t>=.41)assert.ok(Object.values(s).every(v=>v===0))
+ }
+}
