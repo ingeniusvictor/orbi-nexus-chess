@@ -161,3 +161,13 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
 [data-world=foton]{--realm:#ffe082}
 [data-world=quantum]{--realm:#e3acff}
 @media(max-width:700px){body:not(.intro) header small{display:none}#effects{font-size:0}#effects:after{content:"✦";font-size:14px}}
+#map{width:min(620px,95vw);max-height:90dvh;overflow:auto}
+#scoreMap{display:block;color:#ffda8c;margin:12px 0}
+.realmRow{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0;border-radius:12px;background:linear-gradient(90deg,#07102666,#0a122acc),var(--art) center/cover}
+#chapters .realmRow button{margin:0;padding:14px 12px;display:grid;gap:5px;background:#080d20a6;white-space:normal}
+#chapters .realmRow button:enabled:hover{background:#18244791}
+#chapters .realmRow span{color:#e2edff;font-size:13px}
+#chapters .realmRow button:disabled{opacity:.72;cursor:default}
+#chapters .realmRow strong{color:#a3faff}
+#chapters .realmRow .earned strong{color:#ffda8c}
+@media(max-width:500px){#map{padding:13px}#chapters .realmRow button{font-size:13px;padding:10px 7px}}

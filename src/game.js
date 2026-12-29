@@ -11,9 +11,10 @@ import {reviewUI} from './review.js'
 import {danger,explain} from './study.js'
 let mentor=false,risks=new Set(),coachWorker=null,advice=null
 import {victory,signature} from './finish.js'
-import {chapters} from './campaign.js'
+import {chapters,trials,missionsByWorld,rewardKey,progress,available} from './campaign.js'
 let campaign=false,chapter=0,worker=null
-function trophies(){try{return JSON.parse(localStorage.getItem('orbi.medals'))||{}}catch{return {}}}
+const earned={}
+function trophies(){try{return {...JSON.parse(localStorage.getItem('orbi.medals')),...earned}}catch{return {...earned}}}
 import {toggleFX,fx} from './fx.js'
 import {awakening} from './awakening.js'
 import {nexus,routes} from './nexus.js'
@@ -225,16 +226,18 @@ $('undo').disabled=!hist.length||busy||campaign
 $('worlds').hidden=campaign
 $('levels').hidden=campaign
 $('journey').hidden=lesson
-$('journey').textContent='Campaña · '+Object.keys(trophies()).length+'/5'
+$('returnMap').hidden=!campaign
+$('journey').textContent='Campaña · '+progress(trophies()).worlds+'/5'
 if(campaign){
- const [realm,headline,,line,task,why]=chapters[chapter],won=game.isCheckmate(),next=line[hist.length]
- if(won){const medals=trophies();medals[realm]=true;try{localStorage.setItem('orbi.medals',JSON.stringify(medals))}catch{}}
- $('level').textContent=realm.toUpperCase()+'   /   '+(chapter+1)+' de 5'
- $('status').textContent=won?'¡Mundo liberado!':headline
+ const [realm,headline,,line,task,why]=missionsByWorld[chapter],won=game.isCheckmate(),next=line[hist.length]
+ const trial=chapter>=chapters.length
+ if(won){earned[rewardKey(chapter)]=true;const medals=trophies();try{localStorage.setItem('orbi.medals',JSON.stringify(medals))}catch{}}
+ $('level').textContent=realm.toUpperCase()+(trial?' · PRUEBA DEL GUARDIÁN':' · '+(chapter+1)+' de 5')
+ $('status').textContent=won?(trial?'¡Sello obtenido!':'¡Mundo liberado!'):headline
  $('tip').textContent=won?why:hist.length?'Encuentra el mate en una.':task
- $('goal').textContent=won?why:task
+ $('goal').textContent=won?(trial?'✦ '+missionsByWorld[chapter][6]+' · ': 'Prueba desbloqueada · ')+why:task
  $('path').textContent=!won&&hint&&next?next.slice(0,2)+' → '+next.slice(2):''
- $('assist').textContent=won?(chapter===4?'Completar campaña':'Siguiente mundo'):hint?'Ocultar pista':'Ver pista'
+ $('assist').textContent=won?(trial?'Ver sellos':'Desafiar al guardián'):hint?'Ocultar pista':'Ver pista'
  $('prev').disabled=false
  $('prev').textContent='Reiniciar'
  $('prev').setAttribute('aria-label','Reiniciar capítulo')
@@ -428,7 +431,7 @@ if(game.isCheckmate()){
    await animate(1850,paint)
   }finally{clear(finale);scene.remove(finale)}
  }
- victory(stage,'Jaque mate',campaign?chapters[chapter][0].toUpperCase()+' · Mundo liberado':(game.turn()==='w'?'THE BLACKOUT':'ORBI')+' · Victoria')
+ victory(stage,'Jaque mate',campaign?(chapter>=chapters.length?'✦ '+missionsByWorld[chapter][6]:missionsByWorld[chapter][0].toUpperCase()+' · Mundo liberado'):(game.turn()==='w'?'THE BLACKOUT':'ORBI')+' · Victoria')
  fx('warp')
 }
 if(!m.captured||flat||$('mode').selectedIndex===2)fx('step',xyz(m.to).x/5)
@@ -460,7 +463,7 @@ if(flat){let x=Math.floor((e.clientX-rect.left-ox)/stepSize),y=Math.floor((e.cli
 if(!s)return
 let ms=selected?game.moves({square:selected,verbose:true}).filter(m=>m.to==s):[]
 if(campaign){
- const line=chapters[chapter][3],ply=game.history().length
+ const line=missionsByWorld[chapter][3],ply=game.history().length
  if(ms.length){
   const m=ms[0]
   if(line[ply]!==m.from+m.to&&!m.san.includes('#')){$('tip').textContent='Es legal, pero busca un mate más directo.';return}
@@ -533,27 +536,41 @@ $('suggest').onclick=()=>{
 }
 function openMap(){
  if(busy)return
- const medals=trophies()
+ const medals=trophies(),{worlds,seals}=progress(medals)
+ $('scoreMap').textContent=worlds+'/5 mundos · '+seals+'/5 sellos'+(seals===5?' · Guardián del Nexus':'')
  $('chapters').replaceChildren()
  chapters.forEach(([realm,title],i)=>{
-  const b=document.createElement('button')
-  b.textContent=(medals[realm]?'✓ ':String(i+1)+'  ')+realm.toUpperCase()+' · '+title
-  b.onclick=()=>{
-   $('map').close();portal(false)
-   if(!lesson)parked={hist:game.history(),ai,human,flipped}
-   if(!campaign)parked.world=document.body.dataset.world
-   loadChapter(i)
+  const row=document.createElement('div')
+  row.className='realmRow'
+  row.style.setProperty('--art','url(/'+(realm==='gaia'?'orbit':realm)+'.webp)')
+  for(const j of [i,i+chapters.length]){
+   const b=document.createElement('button'),trial=j!==i,won=medals[rewardKey(j)]
+   const heading=document.createElement('strong'),caption=document.createElement('span')
+   b.disabled=!available(j,medals)
+   heading.textContent=trial?(won?'✦ '+trials[i][6]:'Prueba del guardián'):(won?'✓ ':'0'+(i+1)+' · ')+realm.toUpperCase()
+   caption.textContent=b.disabled?'Libera '+realm.toUpperCase():missionsByWorld[j][1]
+   b.append(heading,caption)
+   b.classList.toggle('earned',!!won)
+   b.onclick=()=>{
+    $('map').close()
+    if(!$('portal').hidden)portal(false)
+    if(!lesson)parked={hist:game.history(),ai,human,flipped}
+    if(!campaign)parked.world=document.body.dataset.world
+    loadChapter(j)
+   }
+   row.append(b)
   }
-  $('chapters').append(b)
+  $('chapters').append(row)
  })
  $('map').showModal()
 }
 function loadChapter(i){
+ if(!available(i,trophies()))return
  serial++;worker?.terminate();worker=null
  chapter=i;campaign=true;lesson=true;ai=2;human='w';flipped=false;selected=null;hint=false
- game.load(chapters[i][2]);world(chapters[i][0],false);camera();draw()
+ game.load(missionsByWorld[i][2]);world(missionsByWorld[i][0],false);camera();draw()
 }
-$('journey').onclick=$('story').onclick=openMap
+$('returnMap').onclick=$('journey').onclick=$('story').onclick=openMap
 function back(){
  if(campaign){campaign=false;world(parked.world||'gaia')}
  serial++;lesson=false;game.reset();for(let m of parked.hist)game.move(m);ai=parked.ai;human=parked.human;flipped=parked.flipped;selected=null;camera();draw();think()
@@ -563,8 +580,8 @@ $('levels').onchange=()=>{if(lesson&&!busy)enter(Number($('levels').value))}
 $('prev').onclick=()=>{if(busy)return;if(campaign)loadChapter(chapter);else if(index)enter(index-1)}
 $('assist').onclick=()=>{if(busy)return
 if(campaign){
- if(game.isCheckmate())return chapter===4?back():loadChapter(chapter+1)
- hint=!hint;selected=hint?chapters[chapter][3][game.history().length].slice(0,2):null;draw();return
+ if(game.isCheckmate())return chapter>=chapters.length?openMap():loadChapter(chapter+chapters.length)
+ hint=!hint;selected=hint?missionsByWorld[chapter][3][game.history().length].slice(0,2):null;draw();return
 }
 if(game.history().length)return index===missions.length-1?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
 $('info').textContent=flat?'2D':'3D · WebGL 2'
@@ -589,7 +606,7 @@ function portal(open){
    cover??=showcase(scene,load,body,renderSoon)
    cover.open()
   }
-  $('progressHome').textContent=Object.keys(trophies()).length+' / 5 mundos liberados'
+  $('progressHome').textContent=progress(trophies()).worlds+'/5 mundos · '+progress(trophies()).seals+'/5 sellos'
   worker?.terminate();worker=null;serial++;$('play').focus({preventScroll:true})}
  else if(!lesson)think()
  camera()

@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.21
+# ORBI Nexus Chess · 0.22
 
+Cada capítulo completado abre una prueba del guardián. Los cinco sellos otorgan el título Guardián del Nexus en el mapa. El progreso se conserva en este navegador bajo orbi.medals.
 En vista orbital, Ambiente (✦ en móvil) alterna la iluminación y los fenómenos de cada mundo. La preferencia se guarda localmente. Los efectos se ocultan en vista táctica y durante los duelos.
 La portada reúne a KINETRIX y Null QUANTUM. Ver duelo presenta ese enfrentamiento sin cambiar la partida guardada. El contador refleja los mundos liberados en este navegador.
 Las capturas cinematográficas presentan a ambos rivales con planos individuales. En jaque mate, la energía recorre la línea de ataque hasta el rey. Los modos Rápidas y Ajedrez puro conservan su duración.
