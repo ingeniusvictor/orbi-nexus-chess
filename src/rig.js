@@ -62,7 +62,7 @@ export function rig(obj,key){
  src.parent.add(skin);src.removeFromParent()
  return (t,attack,action='duel',seconds=0,opponent=null)=>{
   const persona=character(id,t,action,seconds)
-  const combat=action==='duel'
+  const combat=action==='duel'||action==='counter'
   if(!combat)t=action==='guard'?.32:action==='idle'?.118:0
   const ramp=(a,b)=>fade(t,(a+b)/2,(b-a)/2)
   let guard=ramp(.08,.26)-ramp(.4,.54),swing=ramp(.397,.52)-ramp(.57,.76)
@@ -82,7 +82,7 @@ export function rig(obj,key){
   bones[4].rotation.x-=persona.arm*travel*.65
   bones[7].rotation.x-=persona.shield*travel
 
-  const beat=combat&&opponent?exchange(id,t,attack,opponent):null
+  const beat=action==='duel'&&opponent?exchange(id,t,attack,opponent):null
   if(beat){
    spine.x+=beat.pitch;spine.y+=beat.yaw;spine.z+=beat.bank
    head.x+=beat.gaze-.46*beat.pitch;head.y-=.38*beat.yaw
@@ -103,6 +103,23 @@ export function rig(obj,key){
    bones[5].rotation.x-=.55*strike+.12*guard
    bones[6].rotation.x+=.28*strike+.2*guard
    bones[9].rotation.x+=.28*strike;bones[10].rotation.x+=.7*strike
+  }
+  if(action==='counter'){
+   const p=opponent
+   const reach=attack?p.catchArm:p.drive
+   spine.x+=attack?p.pitch:.21*p.drive-.16*p.wind
+   spine.y+=attack?.32*p.catchArm-.24*p.rebound:.54*p.wind-.44*p.drive
+   head.y-=.45*spine.y;head.x-=.42*spine.x
+   bones[3].rotation.x+=travel*(attack?-.72*reach:.65*p.wind-1.15*reach)
+   bones[4].rotation.x+=travel*(attack?-.4*reach:-.48*p.wind+.58*reach)
+   bones[7].rotation.x-=travel*(attack?.89*reach:.42*p.wind)
+   bones[8].rotation.x-=travel*.42*reach
+   if(id==='wn'&&attack){
+    bones[5].rotation.x-=1.15*p.leap+.24*p.reset
+    bones[6].rotation.x+=1.22*p.leap+.46*p.reset
+    bones[9].rotation.x+=.31*p.leap-.21*p.reset
+    bones[10].rotation.x+=.84*p.leap+.4*p.reset
+   }
   }
  }
 }

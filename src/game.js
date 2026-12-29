@@ -1,3 +1,4 @@
+import {counter,dissolve} from './counter.js'
 import {record,summarize,showProfile} from './career.js'
 import {profile,preference,rivals as opponents} from './rivals.js'
 import {weather,realms,phenomena} from './weather.js'
@@ -312,7 +313,7 @@ function film(ms,slow,paint,portraits){
  })
 }
 async function fight(a,b,target,slow=false){
-let impact
+let impact,breakup
 try{
 $('tip').textContent='Materializando guardianes…'
 
@@ -341,7 +342,10 @@ $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
 let phase=0
 const fast=!slow&&$('mode').selectedIndex===1
 const portraits=!fast&&!reducedDuel
-await film(fast?1200:portraits?7320:5400,slow,({t,index,u:shotTime})=>{
+const exchange=portraits?counter(duel,a[1],b[1],energy,b[0]==='w'?cyan:violet):null
+if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy)
+let parried=false
+await film(fast?1200:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime})=>{
 const close=index!==undefined
 $('sceneTitle').textContent=close?(labels[index?b:a]||'QUANTUM')+' · '+(index?'Defensa':'Ataque'):title+' · '+target.toUpperCase()
 if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
@@ -353,11 +357,17 @@ if(t<.76)l.pose?.(t,true,'duel',0,reducedDuel?null:b[1])
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1])
-l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
+l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
+breakup?.paint(t)
 awaken(t,l,r);power(t,l,r)
+exchange?.(counterTime,l,r,cam)
+if(counterTime!==undefined){
+ $('sceneTitle').textContent=counterTime<.445?'Contraataque':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
+ if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}
+}
 leftContact(l,t,a[1],reducedDuel);rightContact(r,t,b[1],reducedDuel)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
-halo.visible=aura.visible=!close
+halo.visible=aura.visible=!portraits&&!close
 if(close){
  const actor=index?r:l
  portrait(cam,duel,actor,index,shotTime)
@@ -372,7 +382,7 @@ sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos
 },portraits)
 
 } catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
-cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose()
+cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose();breakup?.dispose()
 duel.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})
 scene.children.forEach(o=>{if(o.isSprite)o.visible=true});clear(duel);pieces.visible=marks.visible=true;camera()}}
 let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()

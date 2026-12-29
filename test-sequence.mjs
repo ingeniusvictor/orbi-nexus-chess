@@ -38,3 +38,26 @@ for(const [world,,fen,moves] of chapters){
  assert.ok(group.children.every(m=>m.material.opacity===0&&m.owned))
  console.log(world,lines.map(m=>m.from+' → '+m.to))
 }
+import {counterPose,dissolve} from './src/counter.js'
+const at=sequence(.41,true)
+assert.ok(at.counterTime>.4&&at.counterTime<.5)
+assert.equal(sequence(.41,false).counterTime,undefined)
+for(const a of 'pnbrqk')for(const b of 'pnbrqk'){
+ const pose=counterPose(a,b,.445)
+ if(a==='n')assert.ok(pose.ay>.7)
+ else if('bq'.includes(a))assert.ok(pose.az<-.6)
+ else assert.ok(pose.catchArm>.99)
+ for(const u of [0,1]){
+  const rest=counterPose(a,b,u)
+  for(const k of ['ax','az','ay','dx','dy','bank','pitch'])assert.ok(Math.abs(rest[k])<1e-6)
+ }
+}
+const original=new T.MeshStandardMaterial(),actor=new T.Mesh(new T.BoxGeometry(),original)
+const effect=dissolve(actor,0xffccaa)
+assert.notEqual(actor.material,original)
+effect.paint(.8)
+assert.equal(actor.visible,false)
+effect.paint(.5)
+assert.equal(actor.visible,true)
+effect.dispose()
+console.log('Contraataques · 36 cruces y material aislado OK')

@@ -1,3 +1,4 @@
+import {counterPose} from './src/counter.js'
 import * as T from 'three'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -26,6 +27,11 @@ for(const key of Object.keys(labels)){
  pose(.5,true,'victory')
  const victory=rotations()
  for(const rival of 'pnbrqk'){
+  for(const u of [0,.22,.39,.445,.55,.78,1]){
+   const p=counterPose(attack?key[1]:rival,attack?rival:key[1],u)
+   pose(.28,attack,"counter",u,p)
+   assert.ok(rotations().every(Number.isFinite),key)
+  }
   for(const t of [.22,.296,.327,.394,.444,.516,.573,.71]){
    pose(t,attack,'duel',0,rival)
    assert.ok(rotations().every(Number.isFinite),key)

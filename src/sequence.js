@@ -3,10 +3,12 @@ import {timeline} from './director.js'
 const smooth=T.MathUtils.smoothstep
 // Insert two portrait shots after materialisation. Keep the original combat clock.
 export function sequence(ms,portraits){
- const cut=1296,shot=960
- const elapsed=ms*(portraits?7320:5400)
+ const cut=1296,shot=740
+ const elapsed=ms*(portraits?9000:5400)
  if(!portraits||elapsed<cut)return {t:timeline(elapsed/5400)}
- if(elapsed>=cut+2*shot)return {t:timeline((elapsed-2*shot)/5400)}
+ const end=cut+2*shot
+ if(elapsed>=end+2120)return {t:timeline((elapsed-3600)/5400)}
+ if(elapsed>=end)return {t:timeline(cut/5400),counterTime:(elapsed-end)/2120}
  const local=(elapsed-cut)/shot
  return {t:timeline(cut/5400),index:Math.floor(local),u:local%1}
 }

@@ -29,7 +29,7 @@ export function barrier(make,plasma,enemy,tint,reduce){
  const base=new T.Color(enemy),hot=new T.Color(tint).lerp(new T.Color(0xffffff),.52)
  for(const m of [shell,edges]){m.frustumCulled=false;m.material.forceSinglePass=true}
  return t=>{
-  const grow=smooth(t,.24,.39),fade=1-smooth(t,.558,reduce?.6:.735)
+  const grow=smooth(t,.29,.4),fade=1-smooth(t,.558,reduce?.6:.735)
   const hit=smooth(t,.473,.516)-smooth(t,.516,.582)
   const size=.68+.32*grow
   for(const m of [shell,edges]){

@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.24
+# ORBI Nexus Chess · 0.25
 
+En las capturas cinematográficas el defensor responde antes del remate. Los caballos saltan, alfiles y reinas se apartan y el resto bloquea. La derrota de un guardián GLB integrado se representa con una disolución. Los modos rápidos y el movimiento reducido omiten este intercambio.
 Mi perfil muestra XP, rangos y emblemas locales. Se reconocen misiones y sellos previos. Las estadísticas de guardianes comienzan con la versión 0.24 y solo se registra el primer resultado de cada partida.
 Desafiar a un guardián abre cinco perfiles locales. Cada nivel aumenta la profundidad máxima de búsqueda y el presupuesto de tiempo. La profundidad alcanzada depende del dispositivo. Los niveles no equivalen a puntuaciones Elo.
 Cada capítulo completado abre una prueba del guardián. Los cinco sellos otorgan el título Guardián del Nexus en el mapa. El progreso se conserva en este navegador bajo orbi.medals.

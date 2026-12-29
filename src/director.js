@@ -106,10 +106,10 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce,defend
   const victory=windowed(t,.66,.765,.86,.97)
   const charge=reduce?0:windowed(t,.21,.39,.415,.54)
   const side=reduce?0:1.14*Math.sin(6*(t-.45))-.55*charge
-  const radius=(4.83-.46*charge-.50*strike-.86*victory)*Math.max(1,1.18/cam.aspect)
+  const radius=(4.95-.32*charge-.36*strike-.91*victory)*Math.max(1,1.38/cam.aspect)
   const offset=v(side*sign,(reduce?2.5:1.48+.64*Math.cos(t*8)+.43*strike+height*charge),sign*radius)
   cam.position.lerpVectors(base,focus.clone().add(offset),zoom)
-  const aim=v(sign*(.12*strike-.27*charge-.68*victory),.82+(kind==='n'?.35*windowed(t,.34,.44,.45,.55):0),0)
+  const aim=v(sign*(.18*strike+.21*windowed(t,.54,.62,.69,.76)-.21*charge-.68*victory),.82+(kind==='n'?.35*windowed(t,.34,.44,.45,.55):0),0)
   cam.lookAt(v(0,0,top?0:.4*sign).lerp(focus.clone().add(aim),zoom))
  }
 }
