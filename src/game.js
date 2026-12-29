@@ -1,3 +1,4 @@
+import {radar,checkLines,defenses} from './radar.js'
 import {cast,elements} from './element.js'
 import {gesture} from './personality.js'
 import {director,timeline} from './director.js'
@@ -121,7 +122,8 @@ function completed(){
 }
 function draw(){
 const movesNow=mentor&&!lesson&&selected?game.moves({square:selected,verbose:true}):[]
-risks=movesNow.length?danger(game,movesNow):new Set()
+const threats=[]
+risks=movesNow.length?danger(game,movesNow,threats):new Set()
 if(advice&&(advice.fen!==game.fen()||advice.move.from!==selected||lesson))advice=null
 $('study').hidden=lesson
 $('mentor').setAttribute('aria-pressed',String(mentor))
@@ -133,6 +135,9 @@ if(!lesson)try{localStorage.setItem('orbi.save',JSON.stringify({moves:game.histo
 
 renderSoon()
 let g=++gen;clear(pieces);clear(marks)
+const guided=mentor&&!lesson&&!computer()&&!game.isGameOver()
+const checks=guided&&game.inCheck()&&!selected?checkLines(game):[]
+radar($('radar'),marks,xyz,guided?(checks.length?checks:threats):[],checks.length?'Jaque · '+defenses(game):'Posible respuesta rival',flat,renderSoon)
 let moves=selected?game.moves({square:selected,verbose:true}):[],last=game.history({verbose:true}).at(-1)
 signal=selected||last?.to||"e4"
 if(!flat&&!overhead&&selected)routes(marks,selected,moves,xyz)
@@ -158,6 +163,7 @@ if(!lesson&&mentor&&!game.isGameOver()&&!computer()){
  const detail=risks.size?' Naranja · el rival puede capturar la pieza.':''
  if(advice)$('tip').textContent=explain(game,advice.move)+detail
  else if(selected)$('tip').textContent+=detail
+ else if(checks.length)$('tip').textContent='Tu rey está en jaque. Elige una pieza para ver las respuestas legales.'
  else $('tip').textContent='Elige una pieza. El naranja avisa de una posible captura rival.'
 }
 $('light').textContent=ai==2?'J1':human=='w'?'Tú':'IA';$('dark').textContent=ai==2?'J2':human=='b'?'Tú':'IA'

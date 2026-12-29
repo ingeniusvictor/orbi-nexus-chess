@@ -134,3 +134,6 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
 #orbitTools:not([hidden]){position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:85px;display:flex;align-items:center;gap:12px;color:white;background:#060a19db;padding:9px 15px;border-radius:14px;white-space:nowrap}
 #orbitControl{width:min(190px,37vw);padding:0;accent-color:#8efaff}
 @media(max-width:740px){#orbitTools:not([hidden]){bottom:65px;font-size:10px}#film button{padding:6px 4px}}
+#radar:not([hidden]){display:grid;gap:5px;margin:8px 0;padding:9px 11px;background:linear-gradient(105deg,#48221dcd,#201932aa);border-left:2px solid #ffad51;border-radius:6px;color:#fff2d8;font-size:13px}
+#radar small{color:#ffca80;letter-spacing:.04em;font-size:12px}
+#radar button:not([hidden]){padding:4px;color:#ffdf99}

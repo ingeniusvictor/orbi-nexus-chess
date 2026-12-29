@@ -6,13 +6,19 @@ export function describe(m){
  let result=m.san.includes('#')?' Jaque mate.':m.san.includes('+')?' Jaque.':''
  return action+(m.captured?' · Captura de '+names[m.captured].toLowerCase()+(m.isEnPassant()?' al paso':''):'')+(m.promotion?' · Promoción a '+names[m.promotion].toLowerCase():'')+result
 }
-export function danger(game,moves){
+export function danger(game,moves,lines=[]){
  const risky=new Set()
  const scratch=new Chess(game.fen())
  for(const m of moves){
   if(risky.has(m.to))continue
   scratch.move(m)
-  if(!scratch.isGameOver()&&scratch.moves({verbose:true}).some(r=>r.captured&&(r.to===m.to||r.isEnPassant()&&r.to[0]===m.to[0]&&m.isBigPawn())))risky.add(m.to)
+  if(!scratch.isGameOver())for(const r of scratch.moves({verbose:true})){
+   if(!r.captured)continue
+   const ep=r.isEnPassant()&&m.isBigPawn()&&r.to[0]===m.to[0]
+   if(r.to!==m.to&&!ep)continue
+   risky.add(m.to)
+   lines.push({from:r.from,to:r.to,piece:r.piece,ep,after:m.to})
+  }
   scratch.undo()
  }
  return risky
