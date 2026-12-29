@@ -60,11 +60,11 @@ export function burst(duel,color){
  ctx.fillStyle=glow;ctx.fillRect(0,0,128,128)
  const tex=new T.CanvasTexture(c)
  const flash=new T.Sprite(new T.SpriteMaterial({map:tex,color,blending:T.AdditiveBlending,depthWrite:false,depthTest:false}))
- flash.renderOrder=7;flash.position.set(.4,1,0);duel.add(flash)
+ flash.renderOrder=7;flash.position.set(.24,.89,0);duel.add(flash)
  return {update(t){
  const h=Math.max(0,Math.min(1,(t-.5)*3.8))
  const size=Math.max(0,1-Math.abs(t-.53)*10)
- flash.scale.set(6*size,2*size,1);flash.material.opacity=size
+ flash.scale.set(2.65*size,1.35*size,1);flash.material.opacity=.52*size
  mat.opacity=h>0?(1-h)**2:0
  for(let i=0;i<n;i++){
  let a=i*2.4,v=.7+Math.abs(Math.cos(i*77))*2.4
@@ -75,4 +75,5 @@ export function burst(duel,color){
  attr.needsUpdate=true
  },dispose(){tex.dispose();flash.material.dispose()}}
 }
+
 

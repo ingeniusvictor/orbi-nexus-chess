@@ -1,3 +1,4 @@
+import {barrier,reaction} from './barrier.js'
 import * as T from 'three'
 const v=(...p)=>new T.Vector3(...p)
 const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
@@ -66,14 +67,12 @@ function sigil(tint){
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  glyphs.set(tint,tex);return tex
 }
-export function director(group,kind,tint,enemy,base,focus,sign,top,reduce){
+export function director(group,kind,tint,enemy,base,focus,sign,top,reduce,defender){
  const make=(geo,mat)=>{
   const o=new T.Mesh(geo,mat);o.owned=true;group.add(o);return o
  }
  const plasma=(color,opacity)=>new T.MeshBasicMaterial({color,transparent:true,opacity,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})
- const shield=make(new T.IcosahedronGeometry(.74,1),plasma(enemy,.3))
- shield.material.wireframe=true
- const disc=make(new T.SphereGeometry(.735,32,18),plasma(enemy,.07))
+ const absorb=barrier(make,plasma,enemy,tint,reduce)
  const floor=make(new T.CylinderGeometry(1.93,1.97,.08,80),new T.MeshStandardMaterial({color:0x071023,metalness:.18,roughness:.78,envMapIntensity:.28}))
  floor.position.y=-.028
  const emblem=make(new T.PlaneGeometry(3.64,3.64),new T.MeshBasicMaterial({map:sigil(tint),transparent:true,opacity:.67,depthWrite:false}))
@@ -85,26 +84,15 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce){
  const rim=new T.PointLight(enemy,5,3)
  rim.position.set(1,1.3,-.8);group.add(rim)
  const key=new T.PointLight(tint,4,3);key.position.set(-1,1.7,.9);group.add(key)
- const shards=Array.from({length:28},(_,i)=>make(new T.OctahedronGeometry(.07),plasma(i%3?enemy:0xffffff,.84)))
  return (cam,l,r,t,height=0)=>{
-  const zoom=windowed(t,0,.22,.895,1),guard=windowed(t,.24,.39,.516,.563)
-  const recoil=smooth(t,.52,.68),scatter=smooth(t,.56,.81),strike=windowed(t,.39,.51,.54,.72)
+  const zoom=windowed(t,0,.22,.895,1)
+  const strike=windowed(t,.39,.51,.54,.72)
   const pose=motion(kind,t)
   l.position.set(pose.x,pose.y,pose.z);l.rotation.set(pose.pitch,pose.yaw,pose.roll,'ZXY')
-  r.position.set(.86-.09*guard+.44*recoil,.03+.2*Math.sin(recoil*Math.PI),-.05*guard)
-  r.rotation.set(0,-1.23-.18*guard,.12*guard-.65*recoil,'ZXY')
-  const size=.68+.32*guard
-  for(const m of [shield,disc]){
-   m.visible=guard>.001;m.position.copy(r.position);m.position.y+=.76
-   m.scale.set(size*.94,size*1.24,size)
-  }
-  shield.rotation.y=t*3;shield.material.opacity=.32*guard;disc.material.opacity=.074*guard
-  for(let i=0;i<shards.length;i++){
-   const m=shards[i],phi=i*2.4
-   m.visible=scatter>0&&scatter<1
-   m.position.set(1.05+Math.cos(phi)*scatter*1.13,.16+i%9*.15+scatter*.92,Math.sin(phi)*scatter*.83)
-   m.rotation.set(i+scatter*4,i,phi);m.scale.setScalar(Math.sin(scatter*Math.PI))
-  }
+  const hit=reaction(defender,t,reduce)
+  r.position.set(hit.x,hit.y,hit.z)
+  r.rotation.set(0,hit.yaw,hit.roll,'ZXY')
+  absorb(t)
   emblem.rotation.z=.18*Math.sin(t*5)
   const floorSize=windowed(t,.03,.2,.84,.985)
   for(const o of [floor,emblem,...rings])o.scale.setScalar(floorSize)

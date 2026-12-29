@@ -285,7 +285,7 @@ const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||a
 const awaken=awakening(duel,stones,a[0],energy,a[1])
 const power=signature(duel,a[1],energy)
 impact=burst(duel,energy)
-const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,matchMedia('(prefers-reduced-motion: reduce)').matches)
+const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,matchMedia('(prefers-reduced-motion: reduce)').matches,b[1])
 $('sceneTitle').textContent=title+' · '+target.toUpperCase()
 $('film').hidden=false;stage.classList.add('cinematic')
 
@@ -311,7 +311,10 @@ l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 awaken(t,l,r);power(t,l,r)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
-aura.scale.setScalar(u);bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*14)*.44);light.intensity=bolt.scale.x*26
+aura.scale.setScalar(u)
+bolt.position.set(.24,.89,0)
+bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*19)*.15)
+light.intensity=bolt.scale.x*13
 sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
 })
 
