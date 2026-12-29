@@ -1,3 +1,6 @@
+import {knockdown,fallClock} from './src/fall.js'
+import {stature} from './src/stature.js'
+import {reaction} from './src/barrier.js'
 import {counterPose} from './src/counter.js'
 import * as T from 'three'
 import {readFileSync} from 'node:fs'
@@ -48,6 +51,27 @@ for(const key of Object.keys(labels)){
  assert.deepEqual(rotations(),victory)
 
  }
+ const arena=new T.Group(),actor=new T.Group(),cam=new T.PerspectiveCamera()
+ arena.add(actor);actor.add(parent)
+ const bounds=new T.Box3().setFromObject(parent,true)
+ parent.scale.setScalar(stature[key[1]]/bounds.getSize(new T.Vector3()).y)
+ const fall=knockdown(arena,actor,key[1])
+ for(const t of [.657,.692,.71]){
+  pose(t,false,'duel',0,'p',true)
+  const h=reaction(key[1],t)
+  actor.position.set(h.x,h.y,h.z);actor.rotation.set(0,h.yaw,h.roll,'ZXY')
+  const frame=fall(t,cam)
+  assert.ok(frame.elapsed>0&&cam.quaternion.toArray().every(Number.isFinite))
+  arena.updateMatrixWorld(true)
+  const v=new T.Vector3()
+  let low=Infinity
+  for(let i=0;i<a.count;i++)low=Math.min(low,mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).y)
+  assert.ok(low>.02&&low<.11,key+" suelo "+low)
+ }
+
 }
 console.log('11 guardianes verificados en ataque y reacción')
 
+
+for(let i=1;i<=9600;i++)assert.ok(fallClock(i/9600)>fallClock((i-1)/9600))
+assert.equal(fallClock(1),1)

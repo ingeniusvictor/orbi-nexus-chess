@@ -50,7 +50,7 @@ export function aimChain(root,mid,tip,worldTarget,pole,weight){
 const skeleton=o=>o.getObjectByProperty('isSkinnedMesh',true)?.skeleton
 // Track a small set of bind-pose sole vertices instead of evaluating the
 // entire skinned model on each frame. An airborne actor keeps its authored arc.
-function groundFeet(actor,group,body=false){
+export function groundFeet(actor,group,body=false){
  const skin=actor.getObjectByProperty('isSkinnedMesh',true)
  const positions=skin.geometry.attributes.position,indices=[]
  for(let i=0;i<positions.count;i++)if(body||positions.getY(i)<.028)indices.push(i)

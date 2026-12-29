@@ -1,3 +1,4 @@
+import {knockdown,fallClock} from './fall.js'
 import {rupture} from './rupture.js'
 import {stature} from './stature.js'
 import {breakthrough,pilotTime,duration,beats} from './breakthrough.js'
@@ -293,7 +294,7 @@ $('rate').onclick=()=>{
  cinema.rate=cinema.rate===1?.5:1
  $('rate').textContent=cinema.rate===1?'1×':'0,5×'
 }
-function film(ms,slow,paint,portraits,pilot){
+function film(ms,slow,paint,portraits,pilot,fall){
  const state=cinema={last:performance.now(),time:0,rate:slow?.5:1,paused:false}
  $('freeze').textContent='Pausa';$('rate').textContent=slow?'0,5×':'1×'
  return new Promise((resolve,reject)=>{
@@ -306,7 +307,7 @@ function film(ms,slow,paint,portraits,pilot){
      state.time+=Math.min(dt,50)*state.rate
      const u=Math.min(1,state.time/ms)
      $('progressFilm').style.transform='scaleX('+u+')'
-     paint(pilot?pilotTime(u):sequence(u,portraits))
+     paint(pilot?pilotTime(u):sequence(fall?fallClock(u):u,portraits))
      // Draw this pose now. A second RAF was displaying the previous pose.
      if(frame){cancelAnimationFrame(frame);frame=0}
      if(!flat){
@@ -360,8 +361,9 @@ if(portraits&&!pilot){if(pivot)pivots.delete(a+b);else pivots.add(a+b)}
 const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,pivot):null
 if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1])
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
-let parried=false
-await film(pilot?duration:fast?1200:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s})=>{
+const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
+let landed=false,parried=false
+await film(pilot?duration:fast?1200:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s})=>{
 const inClash=s!==undefined
 const sceneTime=inClash?.275:t
 const close=index!==undefined
@@ -375,25 +377,22 @@ if(t<.76)l.pose?.(t,true,'duel',0,reducedDuel?null:b[1])
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1],!!exchange)
-if(exchange&&r.pose){
- const buckle=smooth((t-.574)/.103)
- r.position.y-=buckle*.105*r.userData.height
- r.rotation.z+=.22*buckle
-}
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
+const landing=fall?.(t,cam)
+if(landing&&landing.elapsed>=0&&!landed){landed=true;fx('impact',.34)}
 const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):t<.55?(t-.518)*11.7:.3744+(t-.55)*3.93
-breakup?.paint(inClash?.56+.215*beats(s).fade:t,damageAge)
+breakup?.paint(inClash?.56+.215*beats(s).fade:(landing?.fade??t),damageAge)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
 debris?.(damageAge)
 if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
-exchange?.(counterTime,l,r,cam,t)
+exchange?.(counterTime,l,r,cam,landing?.fade??t)
 if(counterTime!==undefined){
  $('sceneTitle').textContent=counterTime<.445?elements[b][0]:pivot?'Esquiva en giro':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
  if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}
 }
 leftContact(l,inClash?.516+(s-4.36)*.28:t,a[1],reducedDuel)
-rightContact(r,inClash?.522+(s-4.4)*.28:t,b[1],reducedDuel)
+rightContact(r,inClash?.522+(s-4.4)*.28:landing ? .522+landing.elapsed*1.9 : t,b[1],reducedDuel)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.visible=aura.visible=!portraits&&!close
 if(close){
@@ -407,7 +406,7 @@ bolt.position.set(.24,.89,0)
 bolt.scale.setScalar(pilot?0:Math.max(0,1-Math.abs(t-.52)*19)*.15)
 light.intensity=bolt.scale.x*13
 sparks.forEach((p,i)=>{p.visible=!pilot;p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
-},portraits,pilot)
+},portraits,pilot,fall)
 
 } catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
 cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose();breakup?.dispose()
