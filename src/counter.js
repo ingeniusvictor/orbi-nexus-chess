@@ -1,25 +1,27 @@
+import {resonance} from './resonance.js'
 import {relative} from './stature.js'
 import * as T from 'three'
 const ease=T.MathUtils.smoothstep
-export function counterPose(attacker,defender,u){
+export function counterPose(attacker,defender,u,pivot=false){
  const beat=(a,b,c,d)=>ease(u,a,b)-ease(u,c,d)
  const wind=beat(.01,.22,.22,.35),drive=beat(.22,.39,.49,.76)
  const catchArm=beat(.235,.408,.48,.69)
  const rebound=beat(.445,.55,.55,.78)
- const close='pn'.includes(defender),jump=attacker==='n',heavy='kr'.includes(attacker)
- const slip='bq'.includes(attacker)?beat(.26,.425,.57,.848):0
+ const close='pn'.includes(defender),jump=!pivot&&attacker==='n',heavy='kr'.includes(attacker)
+ const slip=pivot||'bq'.includes(attacker)?beat(.26,.425,.57,.848):0
  const f=T.MathUtils.clamp((u-.274)/.4,0,1)
  const leap=jump?4*f*(1-f):0
  const reset=beat(.65,.79,.79,1)
- return {slip,wind,drive,catchArm,rebound,leap,reset,jump,heavy,close,
+ return {pivot,slip,wind,drive,catchArm,rebound,leap,reset,jump,heavy,close,
   dx:.17*wind-(close?.61:.26)*drive+.17*rebound,
   dy:defender==='n'?.28*beat(.21,.327,.327,.444):'bq'.includes(defender)?.24*wind:0,
-  ax:jump?.23*leap-.14*reset:-(heavy?.095:.29)*rebound+.07*catchArm,
-  ay:.76*leap,az:jump?.15*leap:heavy?0:-.21*rebound-.65*slip,
+  ax:pivot?.26*slip-.09*reset:jump?.23*leap-.14*reset:-(heavy?.095:.29)*rebound+.07*catchArm,
+  ay:.76*leap,az:pivot?-.91*slip:jump?.15*leap:heavy?0:-.21*rebound-.65*slip,
   pitch:jump?-.32*leap:.16*catchArm-.27*rebound,
   bank:jump?-.19*leap:.14*catchArm-.15*rebound}
 }
-export function counter(group,attacker,defender,color,enemy){
+export function counter(group,attacker,defender,color,enemy,id,pivot=false){
+ const bloom=resonance(group,id, color)
  function make(geo,tone){
   const mat=new T.MeshBasicMaterial({color:tone,transparent:true,depthWrite:false,side:T.DoubleSide})
   const mesh=new T.Mesh(geo,mat)
@@ -31,10 +33,10 @@ export function counter(group,attacker,defender,color,enemy){
  const edge=make(new T.TorusGeometry(.155,.019,5,36),0xfff2da)
  const flare=make(new T.RingGeometry(.94,1,40),color)
  const all=[guard,glass,shot,edge,flare]
- return (u,l,r,cam)=>{
+ return (u,l,r,cam,t)=>{
   for(const m of all)m.visible=false
-  if(u===undefined)return
-  const p=counterPose(attacker,defender,u)
+  if(u===undefined)return bloom(u,shot,t,r)
+  const p=counterPose(attacker,defender,u,pivot)
   l.position.add(new T.Vector3(p.ax,p.ay,p.az))
   r.position.add(new T.Vector3(p.dx,p.dy,0))
   l.rotation.z+=p.bank;l.rotation.y-=1.12*p.slip;l.rotation.y+=p.leap*.9-.23*p.catchArm
@@ -42,7 +44,7 @@ export function counter(group,attacker,defender,color,enemy){
   r.rotation.y+=.42*p.wind-.26*p.drive
   l.pose?.(.28,true,'counter',u,p)
   r.pose?.(.28,false,'counter',u,p)
-  const evade=p.jump||'bq'.includes(attacker)
+  const evade=pivot||p.jump||'bq'.includes(attacker)
   const y=(p.jump?.37:defender==='b'?1.12:.88)*relative(attacker)
   const hit=.445
   const approach=ease(u,.272,hit),away=ease(u,hit,.668)
@@ -63,6 +65,7 @@ export function counter(group,attacker,defender,color,enemy){
   flare.visible=!evade&&away>0&&away<1
   flare.position.set(-.39,y,.15);flare.scale.setScalar(.08+.52*away)
   flare.material.opacity=(1-away)**2
+  bloom(u,shot,t,r)
   const angle= Math.sin(Math.PI*u)
   const offset=new T.Vector3(-.32*angle+.94*p.slip,1.08+.24*p.leap+.86*p.slip,4.6*Math.max(1,1.3/cam.aspect))
   cam.position.copy(group.localToWorld(offset))

@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.27
+# ORBI Nexus Chess · 0.28
 
+En Cinemáticas, repite un mismo cruce general para alternar la defensa habitual y la esquiva en giro. Cada contraataque lleva la energía del defensor.
 Los guardianes tienen alturas por pieza. KINETRIX canaliza energía en el puño y la patada, y Null Seed contraataca con espinas de vacío.
 
 En Capturas → Cinemáticas, selecciona KINETRIX vs Null Seed para ver Ruptura de inercia. La secuencia de 9,7 s usa los dos modelos integrados, articulaciones de pies y manos, cinemática inversa y apoyo de las plantas. La Arena permite verla a media velocidad. El orden inverso y los modelos personalizados usan el combate general.

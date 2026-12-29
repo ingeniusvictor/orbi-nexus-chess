@@ -141,7 +141,15 @@ export function rig(obj,key,pilot=false){
    bones[4].rotation.x+=travel*(attack?-.4*reach:-.48*p.wind+.58*reach)
    bones[7].rotation.x-=travel*(attack?.89*reach:.42*p.wind)
    bones[8].rotation.x-=travel*.42*reach
-   if(id==='wn'&&attack){
+   if(attack&&p.pivot){
+    // Plant, turn the shoulder out of the line of fire, then recover.
+    spine.z-=.31*p.slip;head.y+=.62*p.slip
+    bones[5].rotation.z+=.42*p.slip
+    bones[6].rotation.x+=.54*p.slip
+    bones[9].rotation.z-=.36*p.slip
+    bones[10].rotation.x+=.48*p.reset
+    bones[7].rotation.z+=.81*p.slip
+   }else if(id==='wn'&&attack){
     bones[5].rotation.x-=1.15*p.leap+.24*p.reset
     bones[6].rotation.x+=1.22*p.leap+.46*p.reset
     bones[9].rotation.x+=.31*p.leap-.21*p.reset

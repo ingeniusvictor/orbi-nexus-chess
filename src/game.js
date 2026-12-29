@@ -314,6 +314,7 @@ function film(ms,slow,paint,portraits,pilot){
   requestAnimationFrame(step)
  })
 }
+const pivots=new Set()
 async function fight(a,b,target,slow=false){
 let impact,breakup
 try{
@@ -346,7 +347,9 @@ const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
 let phase=0
 const pilot=special?breakthrough(duel,l,r):null
-const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,b[0]==='w'?cyan:violet):null
+const pivot=pivots.has(a+b)
+if(portraits&&!pilot){if(pivot)pivots.delete(a+b);else pivots.add(a+b)}
+const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,pivot):null
 if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy)
 let parried=false
 await film(pilot?duration:fast?1200:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s})=>{
@@ -368,9 +371,9 @@ breakup?.paint(inClash?.56+.215*beats(s).fade:t)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
 if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
-exchange?.(counterTime,l,r,cam)
+exchange?.(counterTime,l,r,cam,t)
 if(counterTime!==undefined){
- $('sceneTitle').textContent=counterTime<.445?'Contraataque':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
+ $('sceneTitle').textContent=counterTime<.445?elements[b][0]:pivot?'Esquiva en giro':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
  if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}
 }
 leftContact(l,inClash?.516+(s-4.36)*.28:t,a[1],reducedDuel)

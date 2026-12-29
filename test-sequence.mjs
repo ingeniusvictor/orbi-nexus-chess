@@ -61,3 +61,27 @@ effect.paint(.5)
 assert.equal(actor.visible,true)
 effect.dispose()
 console.log('Contraataques · 36 cruces y material aislado OK')
+
+import {counter as animateCounter} from './src/counter.js'
+import {elements as profiles} from './src/element.js'
+for(const [id,[,tone]] of Object.entries(profiles))for(const pivot of [false,true]){
+ const scene=new T.Group(),camera=new T.PerspectiveCamera()
+ const play=animateCounter(scene,'n',id[1],0xffb432,tone,id,pivot)
+ const particles=scene.children.find(m=>m.isInstancedMesh)
+ for(const u of [0,.24,.445,.57,.8,1,undefined]){
+  const l=new T.Group(),r=new T.Group()
+  play(u,l,r,camera,.66)
+  if(u===.445){
+   assert.equal(particles.count,30)
+   assert.ok(pivot?l.position.z<-.8:l.position.y>.6)
+  }
+  assert.equal(particles.visible,u===undefined||u>.075&&u<.658)
+  assert.ok(particles.instanceMatrix.array.every(Number.isFinite))
+  if(u===undefined){
+   assert.equal(particles.count,84)
+   play(u,l,r,camera,.81)
+   assert.equal(particles.visible,false)
+  }
+ }
+}
+console.log('12 energías · defensa, giro y dispersión OK')
