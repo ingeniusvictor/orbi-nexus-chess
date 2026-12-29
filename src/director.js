@@ -1,3 +1,4 @@
+import {relative} from './stature.js'
 import {flight,compression} from './ground.js'
 import {footwork} from './choreography.js'
 import {barrier,reaction} from './barrier.js'
@@ -74,7 +75,7 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce,defend
   const o=new T.Mesh(geo,mat);o.owned=true;group.add(o);return o
  }
  const plasma=(color,opacity)=>new T.MeshBasicMaterial({color,transparent:true,opacity,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})
- const absorb=barrier(make,plasma,enemy,tint,reduce)
+ const absorb=barrier(make,plasma,enemy,tint,reduce,relative(defender))
  const floor=make(new T.CylinderGeometry(1.93,1.97,.08,80),new T.MeshStandardMaterial({color:0x071023,metalness:.18,roughness:.78,envMapIntensity:.28}))
  floor.receiveShadow=true;floor.position.y=-.028
  const emblem=make(new T.PlaneGeometry(3.64,3.64),new T.MeshBasicMaterial({map:sigil(tint),transparent:true,opacity:.67,depthWrite:false}))

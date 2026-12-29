@@ -44,7 +44,7 @@ export function cast(group,id){
    const u=i/N,s=tail+(head-tail)*u,b=Math.sin(s*Math.PI)
    const phase=j*2.0944+(dark?-1:1)*(s*8-t*19)
    let x=T.MathUtils.lerp(l.position.x+.13,r.position.x-.14,s)
-   let y=T.MathUtils.lerp(l.position.y+.91,r.position.y+.87,s),z=.16
+   let y=T.MathUtils.lerp(l.position.y+(l.userData?.height??1.6)*.57,r.position.y+(r.userData?.height??1.6)*.54,s),z=.16
    switch(kind){
     case 'n':y+=b*(.57+j*.15);z+=b*(j-1)*.21;break
     case 'p':y+=b*(j-1)*.37;z+=b*.29;break

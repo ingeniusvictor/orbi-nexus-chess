@@ -16,9 +16,9 @@ export function portrait(cam,duel,actor,index,u){
  const side=index===0?1:-1
  const look=smooth(u,.12,.76)
  const target=actor.position.clone()
- target.y+=1.02
+ target.y+=(actor.userData.height??1.6)*.6375
  target.x+=side*.09
- const distance=Math.max(1,.93/cam.aspect)*(2.72-.38*look)
+ const distance=Math.max(1,.93/cam.aspect)*(2.72-.38*look)*Math.max(.94,(actor.userData.height??1.6)/1.6)
  const offset=new T.Vector3(side*.53,.04+.17*(1-look),.85).multiplyScalar(distance)
  cam.position.copy(duel.localToWorld(target.clone().add(offset)))
  cam.lookAt(duel.localToWorld(target))

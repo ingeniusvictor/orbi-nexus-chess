@@ -1,3 +1,4 @@
+import {kinetic} from './kinetic.js'
 import * as T from 'three'
 import {timeline} from './director.js'
 import {sequence} from './sequence.js'
@@ -75,32 +76,29 @@ export function breakthrough(group,l,r){
  const sparks=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffdc83}),22)
  sparks.owned=true;sparks.frustumCulled=false;sparks.visible=false;group.add(sparks)
  const tr=new T.Object3D()
- // A short wake follows the ankle, sampled directly from the skeleton.
- const trail=new T.Mesh(new T.RingGeometry(.84,.883,44,1,-1.2,1.44),
-  new T.MeshBasicMaterial({color:0x68edff,side:T.DoubleSide,transparent:true,depthWrite:false}))
- trail.owned=true;trail.visible=false;group.add(trail)
+ const energy=kinetic(group)
  let sound=0
  return (s,cam)=>{
-  sparks.visible=trail.visible=false
+  sparks.visible=false
   for(const b of [...A.slice(11),...B.slice(11)])b.rotation.set(0,0,0)
-  if(s===undefined)return
+  if(s===undefined){energy();return}
   const p=beats(s),w=p.blend
   const {feint,guard,punch,block,ram,stun,load,leap,chamber,kick,smash,land,flight,recover}=p
-  l.position.lerp(vec(-1.17-.15*feint+.635*punch-.23*stun+.67*flight-.095*recover,.03+.51*leap,.06+.095*punch+.16*leap),w)
-  r.position.lerp(vec(.77+.21*block-.837*ram+.32*smash,.03+.23*Math.sin(Math.PI*smash),.05-.11*smash),w)
+  l.position.lerp(vec(-1.17-.15*feint+.71*punch-.23*stun+.74*flight-.095*recover,.03+.51*leap-.145*kick,.06+.095*punch+.16*leap),w)
+  r.position.lerp(vec(.77-.12*guard+.17*block-1.02*ram-.14*kick+.32*smash,.03+.34*ram+.23*Math.sin(Math.PI*smash),.05-.11*smash),w)
   l.rotation.set(0,T.MathUtils.lerp(l.rotation.y,1.26+.24*punch+.29*flight-.36*load,w),-.15*leap+.07*stun,'ZXY')
   r.rotation.set(0,T.MathUtils.lerp(r.rotation.y,-1.59-.25*guard-.34*ram+.41*smash,w),.14*ram-.46*smash,'ZXY')
   const stance=(bones,i,x,y=0,z=0)=>{
    const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z))
    bones[i].quaternion.slerp(q,w)
   }
-  stance(A,1,.09-.18*feint+.25*punch-.39*stun+.38*load-.35*kick+.42*land,-.5*feint+.53*punch+.3*stun-.42*load+.5*chamber,-.22*kick+.11*land)
+  stance(A,1,.09-.18*feint+.47*punch-.39*stun+.38*load-.35*kick+.42*land,-.5*feint+.53*punch+.3*stun-.42*load+.5*chamber,-.22*kick+.11*land)
   stance(A,2,-.11-.17*punch+.17*stun-.14*load+.21*kick-.24*land,.21*feint-.24*punch-.2*chamber)
   stance(A,3,-.69+.42*feint+.51*load-.53*chamber+.42*kick,-.2,-.22-.48*kick)
   stance(A,4,-1.01+.58*kick)
   stance(A,7,-.53-.61*feint-.51*stun+.78*punch-.61*kick,.12,.29+.35*leap)
   stance(A,8,-.88+.62*punch+.47*leap)
-  const crouch=.32*load+.35*land+.11*feint
+  const crouch=.37*punch+.32*load+.35*land+.11*feint
   stance(A,5,-crouch-1.31*chamber-.68*kick)
   stance(A,6,1.92*crouch+1.78*chamber+.25*kick)
   stance(A,9,-crouch+.32*leap-.32*punch)
@@ -112,7 +110,7 @@ export function breakthrough(group,l,r){
   stance(B,2,-.11*guard-.2*block+.18*ram-.24*smash,-.13*guard)
   stance(B,3,-.48+.56*ram-.52*smash,0,-.2-.6*smash)
   stance(B,4,-.56+.22*ram)
-  stance(B,7,-.15-.41*guard+.29*block-.68*ram+.63*smash,0,.13+.33*smash)
+  stance(B,7,-.15-.86*guard+.29*block-.45*kick-.68*ram+.63*smash,0,.13+.33*smash)
   stance(B,8,-.15)
   for(const [i,k] of [[5,-1],[9,1]]){
    const bend=.18*guard+.23*block+.13*ram
@@ -130,7 +128,7 @@ export function breakthrough(group,l,r){
   B[9].rotation.x-=.48*rush;B[10].rotation.x+=.77*rush
   B[5].rotation.x-=.33*retreat;B[6].rotation.x+=.62*retreat
   groundA(w*(1-ease(leap,0,.15)))
-  groundB(w*(1-ease(smash,0,.16)))
+  groundB(w*(1-ease(ram,0,.4))*(1-ease(smash,0,.16)))
   // The contact point is fixed to the actual shield shoulder, not the camera.
   const contact=B[7].localToWorld(vec(.036,-.078,.259))
   aimChain(A[3],A[4],A[13],contact,vec(-.5,-1,0),punch)
@@ -153,15 +151,10 @@ export function breakthrough(group,l,r){
    }
    sparks.instanceMatrix.needsUpdate=true
   }
-  trail.visible=kick>.03
-  if(trail.visible){
-   const ankle=group.worldToLocal(A[11].getWorldPosition(vec()))
-   trail.position.copy(ankle).add(vec(-.86,0,-.05))
-   trail.material.opacity=.67*kick
-  }
+  energy(s,local,A)
   const push=ease(s,.26,.79)-ease(s,1.04,1.64)
-  const wide=4.24+.58*leap+.63*smash-.28*push
-  const pos=vec(-.44+.63*Math.sin(2*s),1.26+.33*stun-.49*leap,wide*Math.max(1,1.29/cam.aspect))
+  const wide=4.42+.58*leap+.63*smash-.28*push
+  const pos=vec(-.44+.63*Math.sin(2*s),1.19+.24*stun-.35*leap,wide*Math.max(1,1.29/cam.aspect))
   cam.position.lerp(group.localToWorld(pos),w)
   const aim=group.localToWorld(vec(-.09-.2*ram+.36*smash,.85+.35*leap,0))
   const q=cam.quaternion.clone();cam.lookAt(aim);cam.quaternion.slerp(q,1-w)

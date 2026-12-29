@@ -1,4 +1,6 @@
-# ORBI Nexus Chess · 0.26
+# ORBI Nexus Chess · 0.27
+
+Los guardianes tienen alturas por pieza. KINETRIX canaliza energía en el puño y la patada, y Null Seed contraataca con espinas de vacío.
 
 En Capturas → Cinemáticas, selecciona KINETRIX vs Null Seed para ver Ruptura de inercia. La secuencia de 9,7 s usa los dos modelos integrados, articulaciones de pies y manos, cinemática inversa y apoyo de las plantas. La Arena permite verla a media velocidad. El orden inverso y los modelos personalizados usan el combate general.
 En las capturas cinematográficas el defensor responde antes del remate. Los caballos saltan, alfiles y reinas se apartan y el resto bloquea. La derrota de un guardián GLB integrado se representa con una disolución. Los modos rápidos y el movimiento reducido omiten este intercambio.

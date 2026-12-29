@@ -1,8 +1,11 @@
+import {stature} from './src/stature.js'
 import * as T from 'three'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {rig} from './src/rig.js'
 import {pilotTime,duration,breakthrough} from './src/breakthrough.js'
+assert.ok(Math.abs(stature.p/stature.n-.68)<.01)
+assert.ok(stature.p<stature.r && stature.r<stature.b && stature.b<stature.n && stature.n<stature.q && stature.q<stature.k)
 function load(key){
  const b=readFileSync('public/models/'+key+'g.glb'),len=b.readUInt32LE(12)
  const j=JSON.parse(b.subarray(20,20+len))
@@ -13,7 +16,7 @@ function load(key){
  const parent=new T.Group();parent.add(new T.Mesh(geo))
  const actor=new T.Group()
  actor.pose=rig(parent,key+'g',true)
- const bounds=new T.Box3().setFromObject(parent,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=1.6/size.y
+ const bounds=new T.Box3().setFromObject(parent,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=stature[key[1]]/size.y
  parent.scale.setScalar(scale);parent.position.set(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale)
  actor.add(parent);actor.skin=parent.children[0]
  assert.equal(actor.skin.skeleton.bones.length,15)

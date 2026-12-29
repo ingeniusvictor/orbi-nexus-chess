@@ -1,3 +1,4 @@
+import {stature} from './stature.js'
 import {breakthrough,pilotTime,duration,beats} from './breakthrough.js'
 import {counter,dissolve} from './counter.js'
 import {record,summarize,showProfile} from './career.js'
@@ -138,7 +139,7 @@ if(key.startsWith('wq'))return Promise.resolve(null)
 return models[key]??=loader.loadAsync('/models/'+key+'.glb').catch(()=>{$('info').textContent='Error GLB · '+key;return null})}
 const heights={p:.62,r:.81,n:.87,b:.92,q:1.04,k:1.15}
 function body(key,data,pilot=false){
-let group=new T.Group(),c=key[0]=='w'?cyan:violet,ht=key[2]=='g'?1.6:heights[key[1]]
+let group=new T.Group(),c=key[0]=='w'?cyan:violet,ht=key[2]=='g'?stature[key[1]]:heights[key[1]];group.userData.height=ht
 if(data){
 let obj=clone(data.scene)
 if(key.endsWith('g')&&!custom[key])group.pose=rig(obj,key,pilot)
@@ -366,7 +367,7 @@ l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6))
 breakup?.paint(inClash?.56+.215*beats(s).fade:t)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
-if(inClash)$('sceneTitle').textContent='Ruptura de inercia · '+target.toUpperCase()
+if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
 exchange?.(counterTime,l,r,cam)
 if(counterTime!==undefined){
  $('sceneTitle').textContent=counterTime<.445?'Contraataque':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'

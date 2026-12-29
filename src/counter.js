@@ -1,3 +1,4 @@
+import {relative} from './stature.js'
 import * as T from 'three'
 const ease=T.MathUtils.smoothstep
 export function counterPose(attacker,defender,u){
@@ -42,7 +43,7 @@ export function counter(group,attacker,defender,color,enemy){
   l.pose?.(.28,true,'counter',u,p)
   r.pose?.(.28,false,'counter',u,p)
   const evade=p.jump||'bq'.includes(attacker)
-  const y=p.jump?.37:defender==='b'?1.12:.88
+  const y=(p.jump?.37:defender==='b'?1.12:.88)*relative(attacker)
   const hit=.445
   const approach=ease(u,.272,hit),away=ease(u,hit,.668)
   const charge=ease(u,.075,.27)-ease(u,.57,.658)

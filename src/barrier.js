@@ -12,7 +12,7 @@ export function reaction(kind,t,reduce=false){
 }
 // Keep the original triangles. The rupture travels from the incoming side
 // to the back of the shell, then each fragment tumbles about its own centre.
-export function barrier(make,plasma,enemy,tint,reduce){
+export function barrier(make,plasma,enemy,tint,reduce,scale=1){
  const geo=new T.IcosahedronGeometry(1,1)
  const shell=make(geo,plasma(enemy,.1))
  const edges=make(geo.clone(),plasma(enemy,.28))
@@ -31,7 +31,7 @@ export function barrier(make,plasma,enemy,tint,reduce){
  return t=>{
   const grow=smooth(t,.29,.4),fade=1-smooth(t,.558,reduce?.6:.735)
   const hit=smooth(t,.473,.516)-smooth(t,.516,.582)
-  const size=.68+.32*grow
+  const size=(.68+.32*grow)*scale
   for(const m of [shell,edges]){
    m.visible=grow*fade>0
    m.material.color.copy(base).lerp(hot,hit*.74)
@@ -47,7 +47,7 @@ export function barrier(make,plasma,enemy,tint,reduce){
     v.fromBufferAttribute(original,i+j).sub(c).applyQuaternion(rotation).multiplyScalar(1-.94*u).addScaledVector(c,1+spread)
     const dent=reduce?0:hit*.16*Math.max(0,-v.x)**3
     pos.setXYZ(i+j,.86-.09*grow+v.x*.696*size+dent+.48*u,
-     Math.max(.03,.79+v.y*.89*size+.33*u-.55*u*u),-.05*grow+v.z*.74*size)
+     Math.max(.03,.03+.76*scale+v.y*.89*size+.33*u-.55*u*u),-.05*grow+v.z*.74*size)
    }
   }
   pos.needsUpdate=true
