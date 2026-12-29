@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.14
+# ORBI Nexus Chess · 0.15
 
+En vista orbital, cuatro reactores cambian de energía con el mundo y el turno. Las capturas intensifican el pulso y el jaque activa el rojo. La vista táctica oculta los reactores.
 Activa Guía en una partida libre. El radar indica la respuesta rival a un destino naranja. En jaque, deselecciona la pieza para revisar el origen del ataque y las defensas disponibles.
 En Arena de guardianes puedes elegir el ataque elemental del atacante y verlo a cámara lenta. Cada técnica tiene su propia trayectoria, paleta y altura de cámara durante la carga.
 [Entrar al juego](https://orbi-nexus-chess.vercel.app/)

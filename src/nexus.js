@@ -1,3 +1,4 @@
+import {reactors,lift} from './reactor.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -102,23 +103,32 @@ export function nexus(board,tiles){
   add(cosmos,new T.CylinderGeometry(.4,.21,.32,8),metal(0x405770),x,-.78,z)
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const flow=reactors(cosmos,gems)
  let start=-5000,prev='',angle=0
- return (time,focus,top)=>{
-  realm.value=({hydro:1,foton:2,quantum:3})[document.body.dataset.world]||0
-  heat.value=document.body.dataset.world==='termo'?1:0
+ return (time,focus,top,state)=>{
+  const world=document.body.dataset.world
+  realm.value=({hydro:1,foton:2,quantum:3})[world]||0
+  heat.value=world==='termo'?1:0
   tactical.value=top?1:0;cosmos.visible=!top
-  if(top||reduced.matches)return false
-  if(prev!==focus){
-   prev=focus
-   const t=tiles.find(o=>o.name===focus)
-   if(t){origin.value.set(t.position.x,t.position.z);start=time;angle=wheel.rotation.y}
+  const key=world+focus+state.key
+  if(prev!==key){
+   prev=key
+   const tile=tiles.find(o=>o.name===focus)
+   if(tile){origin.value.set(tile.position.x,tile.position.z);start=time;angle=wheel.rotation.y}
   }
-  const u=Math.min(1,(time-start)/1150)
+  const still=top||reduced.matches||state.busy
+  const age=still?3:(time-start)/1000
+  const u=Math.min(1,age/1.65)
   pulse.value=u*12
   wheel.rotation.y=angle+.42*(1-(1-u)**3)
   core.rotation.y=wheel.rotation.y
-  gems.forEach(g=>{g.rotation.y=wheel.rotation.y*4;g.position.y=.07+.21*Math.sin(u*Math.PI)})
-  return u<1
+  for(const tile of tiles){
+   const {x,z}=tile.position
+   tile.position.y=-.085+(still||state.fixed.has(tile.name)?0:lift(Math.hypot(x-origin.value.x,z-origin.value.y),age))
+  }
+  flow(world,state,still?0:time*.001,Math.sin(u*Math.PI))
+  return !still
+
  }
 }
 
