@@ -1,3 +1,4 @@
+import {showcase,rivals} from './portal.js'
 import {sequence,portrait,mateScene} from './sequence.js'
 import {ground} from './ground.js'
 import {radar,checkLines,defenses} from './radar.js'
@@ -70,12 +71,17 @@ if(!flat)for(let i=0;i<8;i++)for(let dir of [-1,1])for(let axis of [0,1]){
 let c=document.createElement('canvas');c.width=c.height=96;let ctx=c.getContext('2d');ctx.font='bold 72px sans-serif';ctx.textAlign='center';ctx.fillStyle='#e5faff';ctx.fillText(axis?8-i:'abcdefgh'[i],48,73)
 let o=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));o.renderOrder=2;o.scale.setScalar(.24);o.position.set(axis?dir*4.16:i-3.5,.02,axis?i-3.5:dir*4.16);scene.add(o)}
 let overhead=false,lesson=false,selected=null,flipped=false,busy=false,ai=1,human='w',serial=0,skip=false
+let cover
 let field={fixed:new Set()},frame=0,idleTimer
 function renderSoon(){
  if(flat||frame)return
  clearTimeout(idleTimer)
  frame=requestAnimationFrame(now=>{
   frame=0
+  if(!$('portal').hidden&&cover?.paint(renderer,cam.aspect,now)){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)idleTimer=setTimeout(renderSoon,40)
+   return
+  }
   const active=updateArena(now,signal,overhead,{...field,busy})
   renderer.render(scene,cam)
   if(active)idleTimer=setTimeout(renderSoon,32)
@@ -560,7 +566,13 @@ function portal(open){
  document.body.classList.toggle('intro',open)
  document.querySelector('main').inert=open
  $('story').hidden=lesson;$('show').disabled=computer();$('train').textContent=lesson?'Volver a misión':'Academia';$('play').textContent=game.history().length?'Continuar partida　 →':'Entrar al tablero　 →'
- if(open){worker?.terminate();worker=null;serial++;$('play').focus({preventScroll:true})}
+ if(open){
+  if(!flat){
+   cover??=showcase(scene,load,body,renderSoon)
+   cover.open()
+  }
+  $('progressHome').textContent=Object.keys(trophies()).length+' / 5 mundos liberados'
+  worker?.terminate();worker=null;serial++;$('play').focus({preventScroll:true})}
  else if(!lesson)think()
  camera()
 }
@@ -569,7 +581,7 @@ $('home').onclick=()=>{if(!busy)portal(true)}
 $('home').onkeydown=e=>{if(e.key==='Enter')$('home').click()}
 $('play').onclick=()=>portal(false)
 $('train').onclick=()=>{portal(false);if(!lesson)$('learn').click()}
-$('show').onclick=()=>{portal(false);if(!computer())$('demo').click()}
+$('show').onclick=()=>{portal(false);if(!computer())preview(...rivals,false)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('map').open&&!$('gallery').open&&!$('portal').hidden)portal(false)})
 installGallery({load,body,tips,names,flat,fx})
 draw();portal(true)

@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.19
+# ORBI Nexus Chess · 0.20
 
+La portada reúne a KINETRIX y Null QUANTUM. Ver duelo presenta ese enfrentamiento sin cambiar la partida guardada. El contador refleja los mundos liberados en este navegador.
 Las capturas cinematográficas presentan a ambos rivales con planos individuales. En jaque mate, la energía recorre la línea de ataque hasta el rey. Los modos Rápidas y Ajedrez puro conservan su duración.
 En la Arena, ambos guardianes proyectan sombras de contacto. Los caballos siguen un arco parabólico y generan una onda al aterrizar. KINETRIX flexiona las piernas al despegar y al caer.
 En los duelos, los guardianes amagan y responden antes del impacto. Prueba KINETRIX contra el Alfil Null en cámara lenta. La opción de movimiento reducido desactiva la nueva secuencia.

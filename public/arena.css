@@ -137,3 +137,18 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
 #radar:not([hidden]){display:grid;gap:5px;margin:8px 0;padding:9px 11px;background:linear-gradient(105deg,#48221dcd,#201932aa);border-left:2px solid #ffad51;border-radius:6px;color:#fff2d8;font-size:13px}
 #radar small{color:#ffca80;letter-spacing:.04em;font-size:12px}
 #radar button:not([hidden]){padding:4px;color:#ffdf99}
+#portal #progressHome{color:#a6ecff;text-transform:uppercase;letter-spacing:.18em;font:600 12px/1.4 system-ui;letter-spacing:.16em}
+#portal #progressHome:before{content:"✦";margin-right:10px;color:#ffda95}
+#portal h1 em{background:linear-gradient(110deg,#aefaff 10%,#51e6ff 48%,#c9abff);background-clip:text;color:transparent;text-shadow:none}
+#portal #play{width:100%;margin:6px 0 10px;border:0;background:linear-gradient(110deg,#aafaff,#5dddff);color:#061634;font-weight:800;box-shadow:0 0 28px #4ce6ff30}
+#portal #galleryOpen{margin:9px 0 0}
+#portal p{color:#dce9ff}
+@media(max-width:850px){
+ .intro #stage{height:clamp(225px,42dvh,460px)}
+ #portal:not([hidden]){margin-top:12px}
+ #portal h1{font-size:clamp(34px,10vw,50px)}
+}
+@media(min-width:851px) and (max-height:650px){
+ #portal h1{font-size:54px;margin:8px 0}
+ #portal:not([hidden]){top:50%}
+}
