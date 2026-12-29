@@ -171,3 +171,11 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
 #chapters .realmRow strong{color:#a3faff}
 #chapters .realmRow .earned strong{color:#ffda8c}
 @media(max-width:500px){#map{padding:13px}#chapters .realmRow button{font-size:13px;padding:10px 7px}}
+#rivalCard:not([hidden]){display:grid;gap:6px;margin:10px 0 16px;padding:17px;border:1px solid #aac8ff55;border-radius:14px;background-size:cover;background-position:center;text-shadow:0 2px 4px #000}
+#rivalLevel{color:#85faff;letter-spacing:.12em}
+#rivalStyle{font-size:22px}
+#rivalTip{margin:0;font-size:15px;line-height:1.4;color:white}
+#setup{max-height:90dvh;overflow:auto}
+#setup select{max-width:100%}
+#challenge{width:100%;margin-top:9px;background:linear-gradient(105deg,#132444ef,#361f44ef);color:#ffe3aa;border-color:#ffcd7f6b}
+@media(max-width:850px){.intro #stage{height:clamp(212px,38dvh,420px)}}

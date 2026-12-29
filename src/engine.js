@@ -1,3 +1,4 @@
+import {profile,preference} from './rivals.js'
 import {Chess} from 'chess.js'
 const value={p:100,n:320,b:330,r:500,q:900,k:0}
 function evaluate(g){
@@ -11,7 +12,9 @@ function evaluate(g){
  return score
 }
 const priority=m=>m.san.includes('#')?100000:(m.promotion?900:0)+(m.captured?value[m.captured]*10-value[m.piece]:0)+(m.san.includes('+')?60:0)
-export function choose(history,ms=1150){
+export function choose(history,ms,ai=3){
+ const rival=profile(ai)
+ ms??=rival?.[4]??1150
  const game=new Chess()
  for(const san of history)game.move(san)
  const deadline=performance.now()+ms,timeout=Symbol()
@@ -22,9 +25,13 @@ export function choose(history,ms=1150){
   if(depth===0)return [evaluate(game)]
   let best=-Infinity,selected
   for(const m of game.moves({verbose:true}).sort((a,b)=>priority(b)-priority(a))){
+   const bias=ply===0&&rival?preference(rival[0],m,game):0
    game.move(m)
    let score
-   try{score=-search(depth-1,-beta,-alpha,ply+1)[0]}finally{game.undo()}
+   try{
+    score=-search(depth-1,bias-beta,bias-alpha,ply+1)[0]
+    if(bias&&Math.abs(score)<99000&&!game.isDraw())score+=bias
+   }finally{game.undo()}
    if(score>best){best=score;selected=m.san}
    alpha=Math.max(alpha,best)
    if(alpha>=beta||best>=99999-ply)break
@@ -32,10 +39,10 @@ export function choose(history,ms=1150){
   return [best,selected]
  }
  let pick=game.moves()[0]
- for(let d=1;d<=4;d++){
+ for(let d=1;d<=(rival?.[3]??4);d++){
   try{const [score,san]=search(d,-Infinity,Infinity,0);pick=san;if(score>99000)break}
   catch(e){if(e!==timeout)throw e;break}
  }
  return pick
 }
-if(typeof self!=='undefined')self.onmessage=e=>self.postMessage(choose(e.data))
+if(typeof self!=='undefined')self.onmessage=e=>self.postMessage(Array.isArray(e.data)?choose(e.data):choose(e.data.history,undefined,e.data.ai))

@@ -1,3 +1,4 @@
+import {profile,preference,rivals as opponents} from './rivals.js'
 import {weather,realms,phenomena} from './weather.js'
 import {showcase,rivals} from './portal.js'
 import {sequence,portrait,mateScene} from './sequence.js'
@@ -368,19 +369,19 @@ let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()
 function think(){
 worker?.terminate();worker=null
 let id=++serial;if(!computer())return
-if(ai===3&&typeof Worker!=='undefined'){
+if((ai===3||profile(ai))&&typeof Worker!=='undefined'){
  try{
  const engine=worker=new Worker('/engine.js')
- $('tip').textContent='IA · Calculando…'
+ $('tip').textContent=(profile(ai)?.[0].toUpperCase()||'IA')+' · Calculando…'
  const finish=san=>{
   if(engine!==worker||id!==serial){engine.terminate();return}
   engine.terminate();worker=null
   const moves=game.moves({verbose:true})
-  move(moves.find(m=>m.san===san)||moves[0])
+  move(moves.find(m=>m.san===san)||moves.find(m=>m.san.includes('#'))||moves[0])
  }
  engine.onmessage=e=>finish(e.data)
  engine.onerror=()=>finish(null)
- engine.postMessage(game.history())
+ engine.postMessage({history:game.history(),ai})
  setTimeout(()=>{if(worker===engine)finish(null)},6000)
  return
  }catch{}
@@ -390,6 +391,7 @@ if(id!==serial)return
 let val={p:1,n:3,b:3.2,r:5,q:9,k:100},best=-Infinity,pick
 for(let m of game.moves({verbose:true})){
 let score=(val[m.captured]||0)+(m.promotion?8:0)+(m.san.includes('#')?200:m.san.includes('+')?.4:0)+(/[de][45]/.test(m.to)?.29:0)+Math.random()*(ai?.18:2)
+if(profile(ai))score+=preference(profile(ai)[0],m,game)/100
 if(ai){game.move(m);let loss=Math.max(0,...game.moves({verbose:true}).map(n=>n.san.includes('#')?150:(val[n.captured]||0)+(n.promotion?8:0)));game.undo();score-=loss}
 if(score>best){pick=m;best=score}
 }if(pick)move(pick)
@@ -494,8 +496,31 @@ $('view').hidden=flat
 $('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera();draw()}
 $('flip').onclick=()=>{flipped=!flipped;camera();draw()}
 $('undo').onclick=()=>{serial++;game.undo();if(computer())game.undo();selected=null;draw();think()}
-$('newGame').onclick=()=>$('setup').showModal()
-$('start').onclick=()=>{if(busy)return;campaign=false;lesson=false;game.reset();ai=$('opponent').selectedIndex;human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
+const rivalList=$('opponent')
+const energies=document.createElement('optgroup')
+energies.label='Guardianes de energía'
+opponents.forEach(([id,style],i)=>energies.append(new Option((i+1)+' · '+id.toUpperCase()+' · '+style,id)))
+rivalList.append(energies)
+function previewRival(){
+ const rival=profile(rivalList.selectedIndex),panel=$('rivalCard')
+ panel.hidden=!rival
+ if(!rival)return
+ const [id,style,tip]=rival
+ panel.style.backgroundImage='linear-gradient(90deg,#06091bf5,#081024a6),url(/'+(id==='gaia'?'orbit':id)+'.webp)'
+ $('rivalLevel').textContent=id.toUpperCase()+' · Nivel '+(rivalList.selectedIndex-3)+' de 5'
+ $('rivalStyle').textContent=style
+ $('rivalTip').textContent=tip
+}
+rivalList.onchange=previewRival
+$('newGame').onclick=()=>{rivalList.selectedIndex=lesson?parked.ai:ai;previewRival();$('setup').showModal()}
+$('challenge').onclick=()=>{
+ rivalList.selectedIndex=profile(ai)?ai:4
+ previewRival()
+ $('setup').showModal()
+}
+$('start').onclick=()=>{if(busy)return;
+ if(!$('portal').hidden)portal(false)
+ campaign=false;lesson=false;game.reset();ai=$('opponent').selectedIndex;if(profile(ai))world(profile(ai)[0]);human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
 $('assets').onclick=()=>$('imports').showModal()
 const getKey=()=>$('faction').value+$('kind').value+$('form').value
 $('file').onchange=async e=>{let k=getKey(),f=e.target.files[0];if(!f)return;try{let data=await loader.parseAsync(await f.arrayBuffer(),'');if(new T.Box3().setFromObject(data.scene).isEmpty())throw Error();custom[k]=data;$('msg').textContent='Modelo cargado · '+f.name;draw()}catch{$('msg').textContent='No se pudo leer el modelo.'}e.target.value=''}
@@ -588,7 +613,7 @@ $('info').textContent=flat?'2D':'3D · WebGL 2'
 $('mode').onchange=()=>{if(!busy)draw()}
 try{
  const saved=JSON.parse(localStorage.getItem('orbi.save'))
- if(saved&&[0,1,2,3].includes(saved.ai)&&['b','w'].includes(saved.human)){
+ if(saved&&([0,1,2,3].includes(saved.ai)||profile(saved.ai))&&['b','w'].includes(saved.human)){
   for(const move of saved.moves)game.move(move)
   ai=saved.ai;human=saved.human;flipped=!!saved.flipped;overhead=!!saved.overhead
   $('mode').selectedIndex=saved.mode
@@ -617,6 +642,6 @@ $('home').onkeydown=e=>{if(e.key==='Enter')$('home').click()}
 $('play').onclick=()=>portal(false)
 $('train').onclick=()=>{portal(false);if(!lesson)$('learn').click()}
 $('show').onclick=()=>{portal(false);if(!computer())preview(...rivals,false)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('map').open&&!$('gallery').open&&!$('portal').hidden)portal(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setup').open&&!$('map').open&&!$('gallery').open&&!$('portal').hidden)portal(false)})
 installGallery({load,body,tips,names,flat,fx})
 draw();portal(true)
