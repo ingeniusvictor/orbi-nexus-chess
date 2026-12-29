@@ -28,7 +28,7 @@ export function beats(s){
   kick:pulse(3.385,3.648,3.85,4.21),smash:ease(s,3.78,4.37),
   land:pulse(4.24,4.46,4.52,5.11),recover:pulse(4.44,4.77,4.92,5.48),
   flight:pulse(3.04,3.7,4.35,5.58),
-  fade:ease(s,4.11,5.12)
+  fade:ease(s,4.64,5.29)
  }
 }
 // Aim a two-link limb in its parent's bind space, preserving segment lengths.
@@ -50,10 +50,10 @@ export function aimChain(root,mid,tip,worldTarget,pole,weight){
 const skeleton=o=>o.getObjectByProperty('isSkinnedMesh',true)?.skeleton
 // Track a small set of bind-pose sole vertices instead of evaluating the
 // entire skinned model on each frame. An airborne actor keeps its authored arc.
-function groundFeet(actor,group){
+function groundFeet(actor,group,body=false){
  const skin=actor.getObjectByProperty('isSkinnedMesh',true)
  const positions=skin.geometry.attributes.position,indices=[]
- for(let i=0;i<positions.count;i++)if(positions.getY(i)<.028)indices.push(i)
+ for(let i=0;i<positions.count;i++)if(body||positions.getY(i)<.028)indices.push(i)
  const sample=vec()
  return strength=>{
   if(!strength||!indices.length)return
@@ -61,18 +61,18 @@ function groundFeet(actor,group){
   skin.bindMatrixInverse.copy(skin.matrixWorld).invert()
   const matrix=new T.Matrix4().copy(group.matrixWorld).invert().multiply(skin.matrixWorld)
   let y=Infinity
-  for(let j=0;j<indices.length;j+=Math.ceil(indices.length/72)){
+  for(let j=0;j<indices.length;j+=Math.ceil(indices.length/(body?1800:72))){
    skin.getVertexPosition(indices[j],sample).applyMatrix4(matrix)
    y=Math.min(y,sample.y)
   }
-  actor.position.y+=strength*T.MathUtils.clamp(.032-y,-.16,.16)
+  actor.position.y+=strength*(body?.044-y:T.MathUtils.clamp(.032-y,-.16,.16))
  }
 }
 export function breakthrough(group,l,r){
  const left=skeleton(l),right=skeleton(r)
  if(!left||!right||left.bones.length!==15||right.bones.length!==15)return null
  const A=left.bones,B=right.bones
- const groundA=groundFeet(l,group),groundB=groundFeet(r,group)
+ const groundA=groundFeet(l,group),groundB=groundFeet(r,group),support=groundFeet(r,group,true)
  const sparks=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0xffdc83}),22)
  sparks.owned=true;sparks.frustumCulled=false;sparks.visible=false;group.add(sparks)
  const tr=new T.Object3D()
@@ -84,10 +84,19 @@ export function breakthrough(group,l,r){
   if(s===undefined){energy();return}
   const p=beats(s),w=p.blend
   const {feint,guard,punch,block,ram,stun,load,leap,chamber,kick,smash,land,flight,recover}=p
+  // Heel leaves the floor after contact. The back plate hits first,
+  // then the head and shield settle with different delays.
+  const fall=ease(s,3.91,4.4)
+  const air=T.MathUtils.clamp((s-3.78)/.62,0,1)
+  const rebound=T.MathUtils.clamp((s-4.4)/.177,0,1)
+  const bounce=4*rebound*(1-rebound)
+  const tuck=ease(s,3.84,4.17)-ease(s,4.38,4.72)
+  const brace=ease(s,4.23,4.4)-ease(s,4.4,4.62)
+  const settle=ease(s,4.4,4.73)
   l.position.lerp(vec(-1.17-.15*feint+.71*punch-.23*stun+.74*flight-.095*recover,.03+.51*leap-.145*kick,.06+.095*punch+.16*leap),w)
-  r.position.lerp(vec(.77-.12*guard+.17*block-1.02*ram-.14*kick+.32*smash,.03+.34*ram+.23*Math.sin(Math.PI*smash),.05-.11*smash),w)
+  r.position.lerp(vec(.77-.12*guard+.17*block-1.02*ram-.14*kick+.13*smash-.12*fall+.12*settle,.03+.34*ram,.05-.11*smash),w)
   l.rotation.set(0,T.MathUtils.lerp(l.rotation.y,1.26+.24*punch+.29*flight-.36*load,w),-.15*leap+.07*stun,'ZXY')
-  r.rotation.set(0,T.MathUtils.lerp(r.rotation.y,-1.59-.25*guard-.34*ram+.41*smash,w),.14*ram-.46*smash,'ZXY')
+  r.rotation.set(0,T.MathUtils.lerp(r.rotation.y,-1.59-.25*guard-.34*ram+.41*smash,w),.14*ram-.46*smash-.99*fall+.11*bounce,'ZXY')
   const stance=(bones,i,x,y=0,z=0)=>{
    const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z))
    bones[i].quaternion.slerp(q,w)
@@ -106,14 +115,14 @@ export function breakthrough(group,l,r){
   stance(A,11,-.92*crouch-.22*chamber-.88*kick)
   stance(A,12,-.88*crouch-.46*leap)
   stance(A,13,.14*feint-.08*punch)
-  stance(B,1,.08+.16*guard-.31*block+.21*ram-.42*smash,-.18*guard-.12*ram+.19*smash)
-  stance(B,2,-.11*guard-.2*block+.18*ram-.24*smash,-.13*guard)
-  stance(B,3,-.48+.56*ram-.52*smash,0,-.2-.6*smash)
+  stance(B,1,.08+.16*guard-.31*block+.21*ram-.28*smash+.27*fall+.17*brace,-.18*guard-.12*ram+.19*smash)
+  stance(B,2,-.11*guard-.2*block+.18*ram-.24*smash+.35*fall+.16*brace-.12*settle,-.13*guard)
+  stance(B,3,-.48+.56*ram-.52*smash+.68*settle,0,-.2-.6*smash)
   stance(B,4,-.56+.22*ram)
-  stance(B,7,-.15-.86*guard+.29*block-.45*kick-.68*ram+.63*smash,0,.13+.33*smash)
+  stance(B,7,-.15-.86*guard+.29*block-.45*kick-.68*ram+.63*smash-.54*brace+.29*settle,0,.13+.33*smash)
   stance(B,8,-.15)
   for(const [i,k] of [[5,-1],[9,1]]){
-   const bend=.18*guard+.23*block+.13*ram
+   const bend=.18*guard+.23*block+.13*ram+(.39+.14*k)*tuck+.12*settle
    stance(B,i,-bend+k*(.45*ram-.28*smash))
    stance(B,i+1,1.8*bend+.3*smash)
    stance(B,i===5?11:12,-.8*bend)
@@ -129,12 +138,16 @@ export function breakthrough(group,l,r){
   B[5].rotation.x-=.33*retreat;B[6].rotation.x+=.62*retreat
   groundA(w*(1-ease(leap,0,.15)))
   groundB(w*(1-ease(ram,0,.4))*(1-ease(smash,0,.16)))
+  if(s>3.78){
+   support(w*ease(s,3.78,3.92))
+   r.position.y+=.224*4*air*(1-air)+.048*bounce
+  }
   // The contact point is fixed to the actual shield shoulder, not the camera.
   const contact=B[7].localToWorld(vec(.036,-.078,.259))
   aimChain(A[3],A[4],A[13],contact,vec(-.5,-1,0),punch)
   aimChain(A[5],A[6],A[11],contact,vec(-.35,1,.2),kick)
   const local=group.worldToLocal(contact.clone())
-  const times=[.855,1.84,3.68]
+  const times=[.855,1.84,3.68,4.4]
   while(sound<times.length&&s>=times[sound]){
    fx(sound===0?'step':'impact',sound===1?-.28:.25);sound++
   }
@@ -153,10 +166,10 @@ export function breakthrough(group,l,r){
   }
   energy(s,local,A)
   const push=ease(s,.26,.79)-ease(s,1.04,1.64)
-  const wide=4.42+.58*leap+.63*smash-.28*push
+  const wide=4.42+.58*leap+1.13*smash-.28*push
   const pos=vec(-.44+.63*Math.sin(2*s),1.19+.24*stun-.35*leap,wide*Math.max(1,1.29/cam.aspect))
   cam.position.lerp(group.localToWorld(pos),w)
-  const aim=group.localToWorld(vec(-.09-.2*ram+.36*smash,.85+.35*leap,0))
+  const aim=group.localToWorld(vec(-.09-.2*ram+.51*smash,.85+.35*leap-.18*fall,0))
   const q=cam.quaternion.clone();cam.lookAt(aim);cam.quaternion.slerp(q,1-w)
   return local
  }

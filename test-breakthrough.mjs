@@ -58,3 +58,13 @@ for(const yaw of [0,Math.PI]){
  assert.ok(sample(.86).distance<.001&&sample(3.7).distance<.001)
 }
 console.log('Ruptura de inercia · contacto, esqueleto y dos orientaciones OK')
+for(const t of [4.4,4.58,4.75,4.9]){
+ sample(t)
+ const pos=new T.Vector3()
+ let low=Infinity
+ for(let i=0;i<r.skin.geometry.attributes.position.count;i++){
+  r.skin.getVertexPosition(i,pos).applyMatrix4(r.skin.matrixWorld)
+  low=Math.min(low,pos.y)
+ }
+ assert.ok(low>.02&&low<.05,"contacto con suelo "+t+" "+low)
+}

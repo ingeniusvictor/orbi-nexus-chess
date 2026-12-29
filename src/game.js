@@ -393,7 +393,7 @@ if(counterTime!==undefined){
  if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}
 }
 leftContact(l,inClash?.516+(s-4.36)*.28:t,a[1],reducedDuel)
-rightContact(r,inClash?.522+(s-3.72)*.28:t,b[1],reducedDuel)
+rightContact(r,inClash?.522+(s-4.4)*.28:t,b[1],reducedDuel)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.visible=aura.visible=!portraits&&!close
 if(close){

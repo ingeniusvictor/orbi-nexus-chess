@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.30
+# ORBI Nexus Chess · 0.31
 
+En Ruptura de inercia, Null Seed cae de espaldas y su escudo se asienta antes de la desintegración.
 En Cinemáticas, repite un mismo cruce general para alternar la defensa habitual y la esquiva en giro. Cada contraataque lleva la energía del defensor.
 Los guardianes tienen alturas por pieza. KINETRIX canaliza energía en el puño y la patada, y Null Seed contraataca con espinas de vacío.
 
