@@ -1,4 +1,4 @@
-# ORBI Nexus Chess · 0.9
+# ORBI Nexus Chess · 0.10
 
 [Entrar al juego](https://orbi-nexus-chess.vercel.app/)
 
@@ -16,3 +16,10 @@ Juego educativo de ajedrez del universo ORBI. Las capturas representan el result
 Usar Node 22 o posterior con npm. Ejecutar `npm ci`, `npm run dev` y abrir la dirección indicada. `npm test` comprueba modelos, articulaciones, academia, líneas de campaña y una posición de mate para el motor. `npm run build` ejecuta las pruebas y empaqueta el juego y el motor en public. Vercel publica esa carpeta.
 
 Ver [canon](docs/ORBI_CANON.md). Los avisos de Three.js y chess.js se conservan en public.
+
+## Herramientas de aprendizaje de la versión 0.10
+
+- **Galería 3D** en la portada. Permite seleccionar entre los once guardianes disponibles, alternar tótem y guardián, girar el modelo y ensayar posturas. Requiere WebGL 2.
+- **Guía** en partida normal. Las casillas naranjas indican que el oponente tiene una captura legal de la pieza tras mover, incluso al paso. Una casilla sin aviso no garantiza seguridad a largo plazo.
+- **Pista** recomienda un movimiento mediante el motor local y muestra una explicación breve. La decisión queda en manos del jugador.
+- **Analizar** recorre posiciones anteriores sin modificar la partida. Admite exportar PGN y revivir capturas en 3D. El visor de análisis usa iniciales españolas y el archivo utiliza SAN internacional.

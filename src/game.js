@@ -1,3 +1,7 @@
+import {installGallery} from './gallery.js'
+import {reviewUI} from './review.js'
+import {danger,explain} from './study.js'
+let mentor=false,risks=new Set(),coachWorker=null,advice=null
 import {victory,signature} from './finish.js'
 import {chapters} from './campaign.js'
 let campaign=false,chapter=0,worker=null
@@ -33,7 +37,7 @@ g.strokeStyle='#77eaff';g.lineWidth=.012;g.strokeRect(-.09,-.09,8.18,8.18)
 let moves=selected?game.moves({square:selected,verbose:true}):[],last=game.history({verbose:true}).at(-1)
 for(let i=0;i<64;i++){
 let x=i%8,y=i>>3,s=tiles[(flipped?7-x:x)*8+(flipped?7-y:y)].name,p=game.get(s),m=moves.find(a=>a.to==s)
-g.fillStyle=s==selected?'#088a99':m?.captured?'#ab4155':p?.type=='k'&&game.inCheck()&&game.turn()==p.color?'#a33145':[last?.from,last?.to].includes(s)?'#927445':(x+y)%2?'#1b304a':'#566f89'
+g.fillStyle=s==selected?'#088a99':risks.has(s)?'#b45919':advice?.move.to===s?'#057a47':m?.captured?'#ab4155':p?.type=='k'&&game.inCheck()&&game.turn()==p.color?'#a33145':[last?.from,last?.to].includes(s)?'#927445':(x+y)%2?'#1b304a':'#566f89'
 g.fillRect(x,y,.99,.99)
 g.font='.15px sans-serif';g.fillStyle='#c5e2fb';g.textAlign='left'
 if(!x)g.fillText(s[1],x+.03,y+.17)
@@ -113,6 +117,14 @@ function completed(){
  try{return JSON.parse(localStorage.getItem('orbi.academy')||'{}')||{}}catch{return {}}
 }
 function draw(){
+const movesNow=mentor&&!lesson&&selected?game.moves({square:selected,verbose:true}):[]
+risks=movesNow.length?danger(game,movesNow):new Set()
+if(advice&&(advice.fen!==game.fen()||advice.move.from!==selected||lesson))advice=null
+$('study').hidden=lesson
+$('mentor').setAttribute('aria-pressed',String(mentor))
+$('suggest').disabled=busy||lesson||computer()||game.isGameOver()
+$('inspect').disabled=busy||lesson||computer()
+
 if(!game.isCheckmate())stage.querySelector(".victory")?.remove()
 if(!lesson)try{localStorage.setItem('orbi.save',JSON.stringify({moves:game.history(),ai,human,flipped,overhead,mode:$('mode').selectedIndex}))}catch{}
 
@@ -123,8 +135,11 @@ signal=selected||last?.to||"e4"
 if(!flat&&!overhead&&selected)routes(marks,selected,moves,xyz)
 if(flat)planar();else for(let t of tiles){
 let s=t.name,p=game.get(s),m=moves.find(a=>a.to==s)
-t.material.emissive.set(s==selected?0x009999:m?.captured?0x9f2333:m?0x006464:p?.type=='k'&&p.color==game.turn()&&game.inCheck()?0xba1020:[last?.from,last?.to].includes(s)?0x605521:0)
+t.material.emissive.set(s==selected?0x009999:risks.has(s)?0x995212:advice?.move.to===s?0x00873b:m?.captured?0x9f2333:m?0x006464:p?.type=='k'&&p.color==game.turn()&&game.inCheck()?0xba1020:[last?.from,last?.to].includes(s)?0x605521:0)
 if(m){let d=mesh(disc(p?.43:.097,.02),m.captured?0xff764f:cyan,t.position.x,.01,t.position.z,marks,false);if(p){d.visible=false;let h=ring(marks,.44,0xff6432,.02);h.position.x=d.position.x;h.position.z=d.position.z}}
+if(risks.has(s)){
+ let warn=ring(marks,.397,0xffaf43,.045);warn.position.x=t.position.x;warn.position.z=t.position.z
+}
 if(!p)continue
 let holder=new T.Group();holder.position.copy(xyz(s));holder.name=s;pieces.add(holder)
 mesh(disc(.36,.05),0x111928,0,.032,0,holder);ring(holder,.34,p.color=='w'?cyan:violet,.06)
@@ -136,6 +151,12 @@ document.body.dataset.turn=game.turn()
 let turn=game.turn()=='w'?'ORBI':'Blackout'
 $('status').textContent=game.isCheckmate()?'Mate · '+(game.turn()=='w'?'Blackout':'ORBI')+' gana':game.isDraw()?'Tablas':game.inCheck()?'Jaque · '+turn:'Turno de '+turn
 $('tip').textContent=selected?(({wn:'KINETRIX · Caballo',wp:'SEED · Peón',wk:'GAIA · Rey',wq:'QUANTUM · Reina',bn:'Fracture Rider · Caballo',bp:'Null Seed · Peón',bk:'Null GAIA · Rey',bq:'Null QUANTUM · Reina'})[game.get(selected).color+game.get(selected).type]||names[game.get(selected).type])+' · '+tips[game.get(selected).type]:game.isGameOver()?'Partida terminada':game.history().length?'':'Toca una pieza para descubrir sus movimientos'
+if(!lesson&&mentor&&!game.isGameOver()&&!computer()){
+ const detail=risks.size?' Naranja · el rival puede capturar la pieza.':''
+ if(advice)$('tip').textContent=explain(game,advice.move)+detail
+ else if(selected)$('tip').textContent+=detail
+ else $('tip').textContent='Elige una pieza. El naranja avisa de una posible captura rival.'
+}
 $('light').textContent=ai==2?'J1':human=='w'?'Tú':'IA';$('dark').textContent=ai==2?'J2':human=='b'?'Tú':'IA'
 $('rival').textContent=lesson?'Entrenamiento':$('opponent').options[ai].text
 let hist=game.history(),done=lesson&&hist.length,[title,fen,from,to,goal,why]=missions[index]
@@ -175,8 +196,8 @@ if(campaign){
  $('prev').setAttribute('aria-label','Reiniciar capítulo')
 }else{$('prev').textContent='‹';$('prev').setAttribute('aria-label','Anterior')}
 }
-function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.min(1,(now-start)/ms);fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
-function lock(v){busy=v;for(let id of ['journey','levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
+function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.max(0,Math.min(1,(now-start)/ms));fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
+function lock(v){busy=v;for(let id of ['mentor','suggest','inspect','journey','levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
 async function fight(a,b,target,slow=false){
 try{
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
@@ -249,7 +270,19 @@ async function move(m){
 lock(true);selected=null
 try{
 if(flat){}else if(m.captured&&$('mode').selectedIndex!=2)await fight(m.color+m.piece,(m.color=='w'?'b':'w')+m.captured,m.to)
-else{let o=pieces.getObjectByName(m.from);await animate(250,t=>{o.position.lerpVectors(xyz(m.from),xyz(m.to),t);o.position.y=Math.sin(Math.PI*t)*.28})}
+else{const o=pieces.getObjectByName(m.from),knight=m.piece==='n',rank=m.from[1]
+const castle=m.isKingsideCastle()||m.isQueensideCastle(),right=m.isKingsideCastle()
+const rook=castle?pieces.getObjectByName((right?'h':'a')+rank):null
+const from=xyz(m.from),to=xyz(m.to)
+await animate(matchMedia('(prefers-reduced-motion: reduce)').matches?1:castle?760:knight?550:330,t=>{
+ const u=t*t*(3-2*t),arc=Math.sin(Math.PI*u)
+ o.position.lerpVectors(from,to,u);o.position.y=arc*(knight?.87:castle?.42:.14)
+ if(knight)o.rotation.z=.13*Math.sin(2*Math.PI*u)
+ if(rook){
+  let v=Math.max(0,(u-.16)/.84)
+  rook.position.y=0;rook.position.lerpVectors(xyz((right?'h':'a')+rank),xyz((right?'f':'d')+rank),v)
+ }
+})}
 game.move(m)
 if(campaign&&game.turn()==='b'&&!game.isGameOver()){
  const reply=game.moves({verbose:true})[0]
@@ -279,6 +312,7 @@ renderer.domElement.onpointermove=e=>{
 }
 renderer.domElement.onpointerleave=()=>{if(hovered){hovered.material.color.copy(hovered.base);hovered=null;renderSoon()}}
 renderer.domElement.onclick=e=>{
+coachWorker?.terminate();coachWorker=null
 renderer.domElement.onpointerleave()
 
 if(busy||computer()||game.isGameOver())return
@@ -316,7 +350,7 @@ $('lab').onclick=()=>{if(!busy&&!computer())$('arena').showModal()}
 $('watch').onclick=()=>{$('arena').close();preview($('atk').value,$('def').value,$('slow').checked)}
 $('demo').onclick=()=>preview('wn','bp',false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&busy)skip=true})
-async function preview(a,b,slow){if(busy){skip=true;return}if(computer())return;lock(true);try{await fight(a,b,'e4',slow)}finally{lock(false);draw()}}
+async function preview(a,b,slow,square='e4'){if(busy){skip=true;return}if(computer())return;lock(true);try{await fight(a,b,square,slow)}finally{lock(false);draw()}}
 $('view').hidden=flat
 $('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera();draw()}
 $('flip').onclick=()=>{flipped=!flipped;camera();draw()}
@@ -329,6 +363,37 @@ $('file').onchange=async e=>{let k=getKey(),f=e.target.files[0];if(!f)return;try
 $('remove').onclick=()=>{delete custom[getKey()];draw();$('msg').textContent='Diseño restaurado'}
 function enter(i){
  serial++;index=i;lesson=true;hint=false;ai=2;human='w';flipped=false;selected=null;game.load(missions[i][1]);camera();draw()
+}
+const inspect=reviewUI((a,b,square)=>preview(a,b,true,square),flat)
+$('inspect').onclick=()=>{if(!busy&&!lesson&&!computer())inspect(game.history(),flipped)}
+$('mentor').onclick=()=>{
+ mentor=!mentor;advice=null;coachWorker?.terminate();coachWorker=null
+ try{localStorage.setItem('orbi.mentor',String(mentor))}catch{}
+ draw()
+}
+try{mentor=localStorage.getItem('orbi.mentor')==='true'}catch{}
+$('suggest').onclick=()=>{
+ if(busy||computer()||lesson||game.isGameOver())return
+ const fen=game.fen(),id=serial
+ coachWorker?.terminate()
+ $('tip').textContent='Buscando una jugada para explorar…'
+ function show(san){
+  if(id!==serial||busy||lesson||fen!==game.fen()||!$('portal').hidden)return
+  const legal=game.moves({verbose:true})
+  const move=legal.find(m=>m.san===san)||legal.find(m=>m.san.includes('#'))||legal.find(m=>m.captured)||legal[0]
+  if(!move)return
+  mentor=true;advice={fen,move};selected=move.from;draw()
+ }
+ try{
+  const engine=coachWorker=new Worker('/engine.js')
+  function finish(san){
+   if(coachWorker!==engine)return
+   engine.terminate();coachWorker=null;show(san)
+  }
+  engine.onmessage=e=>finish(e.data);engine.onerror=()=>finish(null)
+  engine.postMessage(game.history())
+  setTimeout(()=>finish(null),5000)
+ }catch{show(null)}
 }
 function openMap(){
  if(busy)return
@@ -393,5 +458,6 @@ $('home').onkeydown=e=>{if(e.key==='Enter')$('home').click()}
 $('play').onclick=()=>portal(false)
 $('train').onclick=()=>{portal(false);if(!lesson)$('learn').click()}
 $('show').onclick=()=>{portal(false);if(!computer())$('demo').click()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('map').open&&!$('portal').hidden)portal(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('map').open&&!$('gallery').open&&!$('portal').hidden)portal(false)})
+installGallery({load,body,tips,names,flat,fx})
 draw();portal(true)
