@@ -179,3 +179,15 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
 #setup select{max-width:100%}
 #challenge{width:100%;margin-top:9px;background:linear-gradient(105deg,#132444ef,#361f44ef);color:#ffe3aa;border-color:#ffcd7f6b}
 @media(max-width:850px){.intro #stage{height:clamp(212px,38dvh,420px)}}
+body:not(.intro) #profileOpen{display:none}
+#profileOpen{border-color:#ffd98977;color:#ffe1a0;background:#211b30}
+#career{width:min(480px,94vw);max-height:90dvh;overflow:auto;background:linear-gradient(145deg,#192048,#071126 56%,#18132c);color:#e8f8ff}
+#career h2,#career h3{margin:15px 0 6px}
+#career p{font-size:14px;margin:7px 0;color:#bed2eb}
+#rankMeter{width:100%;height:12px;accent-color:#68faff}
+#emblems div{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid #94ccff25;color:#aabfd3;font-variant-numeric:tabular-nums}
+#achievements{display:flex;gap:5px;flex-wrap:wrap}
+#achievements span{padding:6px 9px;background:#ffffff0a;border-radius:8px;color:#acc1cf;font-size:13px}
+#career .earned{color:#ffdb85}
+#career details{margin-top:16px;color:#86efff;cursor:pointer}
+@media(max-width:620px){.intro header small{display:none}#profileOpen{font-size:11px;padding:7px}.intro header{gap:3px}.intro header b{font-size:15px;white-space:nowrap}}

@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.23
+# ORBI Nexus Chess · 0.24
 
+Mi perfil muestra XP, rangos y emblemas locales. Se reconocen misiones y sellos previos. Las estadísticas de guardianes comienzan con la versión 0.24 y solo se registra el primer resultado de cada partida.
 Desafiar a un guardián abre cinco perfiles locales. Cada nivel aumenta la profundidad máxima de búsqueda y el presupuesto de tiempo. La profundidad alcanzada depende del dispositivo. Los niveles no equivalen a puntuaciones Elo.
 Cada capítulo completado abre una prueba del guardián. Los cinco sellos otorgan el título Guardián del Nexus en el mapa. El progreso se conserva en este navegador bajo orbi.medals.
 En vista orbital, Ambiente (✦ en móvil) alterna la iluminación y los fenómenos de cada mundo. La preferencia se guarda localmente. Los efectos se ocultan en vista táctica y durante los duelos.

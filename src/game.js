@@ -1,3 +1,4 @@
+import {record,summarize,showProfile} from './career.js'
 import {profile,preference,rivals as opponents} from './rivals.js'
 import {weather,realms,phenomena} from './weather.js'
 import {showcase,rivals} from './portal.js'
@@ -155,6 +156,14 @@ function clear(group){group.traverse(m=>{if(m.owned){if(m.isInstancedMesh)m.disp
 function completed(){
  try{return JSON.parse(localStorage.getItem('orbi.academy')||'{}')||{}}catch{return {}}
 }
+const newMatchId=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random()
+let career={},stored=true,matchId=newMatchId()
+try{
+ const data=JSON.parse(localStorage.getItem('orbi.career'))
+ if(data&&typeof data==='object'&&!Array.isArray(data))career=data
+}catch{stored=false}
+const lessonCount=()=>{const solved=completed();return missions.filter(m=>solved[m[1]]).length}
+$('profileOpen').onclick=()=>showProfile(career,progress(trophies()),lessonCount(),stored)
 function draw(){
 const movesNow=mentor&&!lesson&&selected?game.moves({square:selected,verbose:true}):[]
 const threats=[]
@@ -166,7 +175,7 @@ $('suggest').disabled=busy||lesson||computer()||game.isGameOver()
 $('inspect').disabled=busy||lesson||computer()
 
 if(!game.isCheckmate())stage.querySelector(".victory")?.remove()
-if(!lesson)try{localStorage.setItem('orbi.save',JSON.stringify({moves:game.history(),ai,human,flipped,overhead,mode:$('mode').selectedIndex}))}catch{}
+if(!lesson)try{localStorage.setItem('orbi.save',JSON.stringify({matchId,moves:game.history(),ai,human,flipped,overhead,mode:$('mode').selectedIndex}))}catch{}
 
 renderSoon()
 let g=++gen;clear(pieces);clear(marks)
@@ -196,6 +205,7 @@ document.body.dataset.turn=game.turn()
 let turn=game.turn()=='w'?'ORBI':'Blackout'
 $('status').textContent=game.isCheckmate()?'Mate · '+(game.turn()=='w'?'Blackout':'ORBI')+' gana':game.isDraw()?'Tablas':game.inCheck()?'Jaque · '+turn:'Turno de '+turn
 $('tip').textContent=selected?(({wn:'KINETRIX · Caballo',wp:'SEED · Peón',wk:'GAIA · Rey',wq:'QUANTUM · Reina',bn:'Fracture Rider · Caballo',bp:'Null Seed · Peón',bk:'Null GAIA · Rey',bq:'Null QUANTUM · Reina'})[game.get(selected).color+game.get(selected).type]||names[game.get(selected).type])+' · '+tips[game.get(selected).type]:game.isGameOver()?'Partida terminada':game.history().length?'':'Toca una pieza para descubrir sus movimientos'
+if(!lesson&&game.isGameOver()&&career.last===matchId)$('tip').textContent=career.finalPosition===game.fen()?'Partida terminada · '+career.receipt:'Repetición · Resultado ya registrado'
 if(!lesson&&mentor&&!game.isGameOver()&&!computer()){
  const detail=risks.size?' Naranja · el rival puede capturar la pieza.':''
  if(advice)$('tip').textContent=explain(game,advice.move)+detail
@@ -414,6 +424,9 @@ await animate(matchMedia('(prefers-reduced-motion: reduce)').matches?1:castle?76
  }
 })}
 game.move(m)
+if(!lesson&&record(career,matchId,ai,human,game)){
+ try{localStorage.setItem('orbi.career',JSON.stringify(career));stored=true}catch{stored=false}
+}
 if(campaign&&game.turn()==='b'&&!game.isGameOver()){
  const reply=game.moves({verbose:true})[0]
  draw()
@@ -520,7 +533,7 @@ $('challenge').onclick=()=>{
 }
 $('start').onclick=()=>{if(busy)return;
  if(!$('portal').hidden)portal(false)
- campaign=false;lesson=false;game.reset();ai=$('opponent').selectedIndex;if(profile(ai))world(profile(ai)[0]);human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
+ matchId=newMatchId();campaign=false;lesson=false;game.reset();ai=$('opponent').selectedIndex;if(profile(ai))world(profile(ai)[0]);human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
 $('assets').onclick=()=>$('imports').showModal()
 const getKey=()=>$('faction').value+$('kind').value+$('form').value
 $('file').onchange=async e=>{let k=getKey(),f=e.target.files[0];if(!f)return;try{let data=await loader.parseAsync(await f.arrayBuffer(),'');if(new T.Box3().setFromObject(data.scene).isEmpty())throw Error();custom[k]=data;$('msg').textContent='Modelo cargado · '+f.name;draw()}catch{$('msg').textContent='No se pudo leer el modelo.'}e.target.value=''}
@@ -615,6 +628,7 @@ try{
  const saved=JSON.parse(localStorage.getItem('orbi.save'))
  if(saved&&([0,1,2,3].includes(saved.ai)||profile(saved.ai))&&['b','w'].includes(saved.human)){
   for(const move of saved.moves)game.move(move)
+  if(typeof saved.matchId==='string'&&saved.matchId)matchId=saved.matchId
   ai=saved.ai;human=saved.human;flipped=!!saved.flipped;overhead=!!saved.overhead
   $('mode').selectedIndex=saved.mode
   $('opponent').selectedIndex=ai;$('side').selectedIndex=human==='b'?1:0
@@ -631,6 +645,8 @@ function portal(open){
    cover??=showcase(scene,load,body,renderSoon)
    cover.open()
   }
+  const stats=summarize(career,progress(trophies()),lessonCount())
+  $('profileOpen').textContent='Mi perfil · '+stats.name+' · '+stats.xp+' XP'
   $('progressHome').textContent=progress(trophies()).worlds+'/5 mundos · '+progress(trophies()).seals+'/5 sellos'
   worker?.terminate();worker=null;serial++;$('play').focus({preventScroll:true})}
  else if(!lesson)think()
@@ -642,6 +658,6 @@ $('home').onkeydown=e=>{if(e.key==='Enter')$('home').click()}
 $('play').onclick=()=>portal(false)
 $('train').onclick=()=>{portal(false);if(!lesson)$('learn').click()}
 $('show').onclick=()=>{portal(false);if(!computer())preview(...rivals,false)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setup').open&&!$('map').open&&!$('gallery').open&&!$('portal').hidden)portal(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('career').open&&!$('setup').open&&!$('map').open&&!$('gallery').open&&!$('portal').hidden)portal(false)})
 installGallery({load,body,tips,names,flat,fx})
 draw();portal(true)

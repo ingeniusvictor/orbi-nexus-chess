@@ -1,7 +1,7 @@
 {
  "type":"module",
- "name":"orbi-nexus-chess","private":true,"version":"0.23.0",
- "scripts":{"test":"node test.mjs && node test-rig.mjs && node test-campaign.mjs && node test-study.mjs && node test-director.mjs && node test-personality.mjs && node test-element.mjs && node test-radar.mjs && node test-reactor.mjs && node test-barrier.mjs && node test-ground.mjs && node test-sequence.mjs && node test-weather.mjs && node test-rivals.mjs","build":"npm test && esbuild src/game.js --bundle --minify --outfile=public/game.js && esbuild src/engine.js --bundle --minify --outfile=public/engine.js","dev":"npm run build && esbuild src/game.js --bundle --outfile=public/game.js --servedir=public"},
+ "name":"orbi-nexus-chess","private":true,"version":"0.24.0",
+ "scripts":{"test":"node test.mjs && node test-rig.mjs && node test-campaign.mjs && node test-study.mjs && node test-director.mjs && node test-personality.mjs && node test-element.mjs && node test-radar.mjs && node test-reactor.mjs && node test-barrier.mjs && node test-ground.mjs && node test-sequence.mjs && node test-weather.mjs && node test-rivals.mjs && node test-career.mjs","build":"npm test && esbuild src/game.js --bundle --minify --outfile=public/game.js && esbuild src/engine.js --bundle --minify --outfile=public/engine.js","dev":"npm run build && esbuild src/game.js --bundle --outfile=public/game.js --servedir=public"},
  "dependencies":{"chess.js":"1.4.0","three":"0.180.0"},
  "devDependencies":{"esbuild":"0.28.2"}
 }
