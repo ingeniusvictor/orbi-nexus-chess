@@ -27,6 +27,20 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
   const mesh=new T.Mesh(geo,mat)
   mesh.owned=true;mesh.visible=false;group.add(mesh);return mesh
  }
+ const from=new T.Vector3(),orientation=new T.Quaternion()
+ const saved=new Map()
+ function blendPose(actor,attack,u,p,mix){
+  if(!actor.pose||mix===0)return
+  let state=saved.get(actor)
+  if(!state){
+   const joints=actor.getObjectByProperty('isSkinnedMesh',true)?.skeleton.bones||[]
+   state=joints.map(b=>[b,new T.Quaternion()])
+   saved.set(actor,state)
+  }
+  for(const [b,q] of state)q.copy(b.quaternion)
+  actor.pose(.28,attack,'counter',u,p)
+  if(mix<1)for(const [b,q] of state)b.quaternion.slerp(q,1-mix)
+ }
  const guard=make(new T.RingGeometry(.37,.4,6),color)
  const glass=make(new T.CircleGeometry(.37,6),color)
  const shot=make(new T.OctahedronGeometry(1),enemy)
@@ -42,8 +56,9 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
   l.rotation.z+=p.bank;l.rotation.y-=1.12*p.slip;l.rotation.y+=p.leap*.9-.23*p.catchArm
   r.rotation.z+=.21*p.drive-.15*p.wind-.19*p.rebound
   r.rotation.y+=.42*p.wind-.26*p.drive
-  l.pose?.(.28,true,'counter',u,p)
-  r.pose?.(.28,false,'counter',u,p)
+  const mix=ease(u,0,.14)-ease(u,.81,1)
+  blendPose(l,true,u,p,mix)
+  blendPose(r,false,u,p,mix)
   const evade=pivot||p.jump||'bq'.includes(attacker)
   const y=(p.jump?.37:defender==='b'?1.12:.88)*relative(attacker)
   const hit=.445
@@ -68,8 +83,11 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
   bloom(u,shot,t,r)
   const angle= Math.sin(Math.PI*u)
   const offset=new T.Vector3(-.32*angle+.94*p.slip,1.08+.24*p.leap+.86*p.slip,4.6*Math.max(1,1.3/cam.aspect))
+  from.copy(cam.position);orientation.copy(cam.quaternion)
   cam.position.copy(group.localToWorld(offset))
   cam.lookAt(group.localToWorld(new T.Vector3(-.05,.82+.31*p.leap,0)))
+  const restore=ease(u,.64,1)
+  cam.position.lerp(from,restore);cam.quaternion.slerp(orientation,restore)
  }
 }
 

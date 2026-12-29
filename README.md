@@ -1,4 +1,4 @@
-# ORBI Nexus Chess · 0.28
+# ORBI Nexus Chess · 0.29
 
 En Cinemáticas, repite un mismo cruce general para alternar la defensa habitual y la esquiva en giro. Cada contraataque lleva la energía del defensor.
 Los guardianes tienen alturas por pieza. KINETRIX canaliza energía en el puño y la patada, y Null Seed contraataca con espinas de vacío.

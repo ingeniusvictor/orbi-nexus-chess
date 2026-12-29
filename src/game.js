@@ -302,10 +302,17 @@ function film(ms,slow,paint,portraits,pilot){
     state.last=now
     if(skip){resolve();return}
     if(!state.paused){
-     state.time+=dt*state.rate
+     state.time+=Math.min(dt,50)*state.rate
      const u=Math.min(1,state.time/ms)
      $('progressFilm').style.transform='scaleX('+u+')'
-     paint(pilot?pilotTime(u):sequence(u,portraits));renderSoon()
+     paint(pilot?pilotTime(u):sequence(u,portraits))
+     // Draw this pose now. A second RAF was displaying the previous pose.
+     if(frame){cancelAnimationFrame(frame);frame=0}
+     if(!flat){
+      updateArena(now,signal,overhead,{...field,busy})
+      atmosphere(document.body.dataset.world,now,cam.aspect,false,lowMotion.matches)
+      renderer.render(scene,cam)
+     }
      if(u>=1){resolve();return}
     }
     requestAnimationFrame(step)
@@ -365,7 +372,12 @@ direct(cam,l,r,sceneTime,height);ribbons(sceneTime,l,r)
 if(t<.76)l.pose?.(t,true,'duel',0,reducedDuel?null:b[1])
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
-r.pose?.(t,false,'duel',0,reducedDuel?null:a[1])
+r.pose?.(t,false,'duel',0,reducedDuel?null:a[1],!!exchange)
+if(exchange&&r.pose){
+ const buckle=smooth((t-.574)/.103)
+ r.position.y-=buckle*.105*r.userData.height
+ r.rotation.z+=.22*buckle
+}
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
 breakup?.paint(inClash?.56+.215*beats(s).fade:t)
 awaken(sceneTime,l,r);power(sceneTime,l,r)

@@ -87,7 +87,10 @@ export function rig(obj,key,pilot=false){
  }
  skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
  src.parent.add(skin);src.removeFromParent()
- return (t,attack,action='duel',seconds=0,opponent=null)=>{
+ return (t,attack,action='duel',seconds=0,opponent=null,fall=false)=>{
+  // Reset every secondary axis before sampling. Pivot angles must never
+  // accumulate when the same frame is sampled twice.
+  bones[5].rotation.z=bones[9].rotation.z=0
   const persona=character(id,t,action,seconds)
   const combat=action==='duel'||action==='counter'
   if(!combat)t=action==='guard'?.32:action==='idle'?.118:0
@@ -130,6 +133,21 @@ export function rig(obj,key,pilot=false){
    bones[5].rotation.x-=.55*strike+.12*guard
    bones[6].rotation.x+=.28*strike+.2*guard
    bones[9].rotation.x+=.28*strike;bones[10].rotation.x+=.7*strike
+  }
+  if(fall&&!attack){
+   // Shoulder takes the hit, neck follows, then the supporting knee folds.
+   const shock=ramp(.516,.544)-ramp(.544,.599)
+   const lag=ramp(.532,.565)-ramp(.565,.635)
+   const fold=ramp(.574,.677)
+   spine.y+=.27*shock-.23*fold
+   spine.x+=.65*fold-.17*shock
+   head.x+=.24*fold-.21*lag
+   bones[3].rotation.z-=travel*.48*lag
+   bones[7].rotation.x+=travel*.72*fold
+   bones[5].rotation.x-=.62*fold
+   bones[6].rotation.x+=1.22*fold
+   bones[9].rotation.x-=.24*fold
+   bones[10].rotation.x+=.76*fold
   }
   if(action==='counter'){
    const p=opponent

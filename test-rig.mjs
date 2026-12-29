@@ -26,6 +26,13 @@ for(const key of Object.keys(labels)){
  const rotations=()=>mesh.skeleton.bones.flatMap(b=>b.quaternion.toArray())
  pose(.5,true,'victory')
  const victory=rotations()
+ const pivot=counterPose("n","p",.45,true)
+ pose(.28,true,"counter",.45,pivot)
+ const once=rotations()
+ for(let i=0;i<120;i++)pose(.28,true,"counter",.45,pivot)
+ assert.deepEqual(rotations(),once)
+ pose(.67,false,"duel",0,"p",true)
+ assert.ok(rotations().every(Number.isFinite))
  for(const rival of 'pnbrqk'){
   for(const u of [0,.22,.39,.445,.55,.78,1]){
    const p=counterPose(attack?key[1]:rival,attack?rival:key[1],u)
