@@ -1,3 +1,4 @@
+import {rupture} from './rupture.js'
 import {stature} from './stature.js'
 import {breakthrough,pilotTime,duration,beats} from './breakthrough.js'
 import {counter,dissolve} from './counter.js'
@@ -357,7 +358,8 @@ const pilot=special?breakthrough(duel,l,r):null
 const pivot=pivots.has(a+b)
 if(portraits&&!pilot){if(pivot)pivots.delete(a+b);else pivots.add(a+b)}
 const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,pivot):null
-if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy)
+if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1])
+const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 let parried=false
 await film(pilot?duration:fast?1200:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s})=>{
 const inClash=s!==undefined
@@ -379,9 +381,11 @@ if(exchange&&r.pose){
  r.rotation.z+=.22*buckle
 }
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
-breakup?.paint(inClash?.56+.215*beats(s).fade:t)
+const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):t<.55?(t-.518)*11.7:.3744+(t-.55)*3.93
+breakup?.paint(inClash?.56+.215*beats(s).fade:t,damageAge)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
+debris?.(damageAge)
 if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
 exchange?.(counterTime,l,r,cam,t)
 if(counterTime!==undefined){

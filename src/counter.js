@@ -93,17 +93,32 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
 
 // Clone only materials for the defeated guardian. World-space fragments
 // retain their animated pose while the luminous front passes through them.
-export function dissolve(actor,color){
+export function dissolve(actor,color,core=color){
+ const fracture={value:0},plasma={value:new T.Color(core)}
  const materials=[],front={value:-2},tint={value:new T.Color(color)}
  actor.traverse(m=>{
   if(!m.isMesh||!m.material?.isMeshStandardMaterial)return
   const mat=m.material=m.material.clone()
   materials.push(mat)
-  mat.customProgramCacheKey=()=> 'orbi-breakup-v1'
+  mat.customProgramCacheKey=()=> 'orbi-breakup-v2'
   mat.onBeforeCompile=s=>{
+   s.uniforms.fracture=fracture;s.uniforms.plasmaTint=plasma
    s.uniforms.cutHeight=front;s.uniforms.cutTint=tint
-   s.vertexShader='varying vec3 arenaPoint;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\narenaPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
-   s.fragmentShader='varying vec3 arenaPoint;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.vertexShader='varying vec3 shellPoint;varying vec3 arenaPoint;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nshellPoint=position;arenaPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
+   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    // Bind the fissures to rest coordinates so they bend with the armour.
+    if(fracture>0.){
+     vec2 delta=vec2(shellPoint.x+.38*shellPoint.z,shellPoint.y-.57);
+     float radius=length(delta);
+     float angle=atan(delta.y,delta.x+.00001);
+     float bend=.34*sin(48.*radius+angle*3.)+.14*sin(109.*radius);
+     float seam=abs(sin(4.*angle+bend))*max(radius,.033);
+     float split=abs(sin(7.*angle-bend+radius*9.))*max(radius,.033);
+     float path=min(seam,split+.003);
+     float reach=1.-smoothstep(fracture*.53,fracture*.53+.05,radius);
+     float glow=1.-smoothstep(.001,.015,path);
+     outgoingLight=mix(outgoingLight,plasmaTint*2.6+vec3(.25),reach*glow);
+    }
     vec3 cell=floor(arenaPoint*29.);
     float grain=fract(sin(dot(cell,vec3(12.9898,78.233,45.164)))*4375.5453);
     float dist=arenaPoint.y+.21*grain-cutHeight;
@@ -112,7 +127,8 @@ export function dissolve(actor,color){
     #include <opaque_fragment>`)
   }
  })
- return {active:materials.length>0,paint(t){
+ return {active:materials.length>0,paint(t,age=(t-.518)*4){
+  fracture.value=ease(age,0,.28)
   front.value=-.22+2.84*ease(t,.57,.765)
   actor.visible=t<.765
  },dispose(){for(const m of materials)m.dispose()}}

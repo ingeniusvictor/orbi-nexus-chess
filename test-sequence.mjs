@@ -85,3 +85,27 @@ for(const [id,[,tone]] of Object.entries(profiles))for(const pivot of [false,tru
  }
 }
 console.log('12 energías · defensa, giro y dispersión OK')
+
+import {rupture} from './src/rupture.js'
+{
+ const scene=new T.Group(),defender=new T.Group()
+ defender.userData.height=1.16
+ scene.add(defender)
+ const burst=rupture(scene,defender,0x44ffff)
+ const chips=scene.children.at(-1)
+ burst(-.2)
+ assert.equal(chips.visible,false)
+ burst(.12)
+ const frozen=chips.instanceMatrix.array.slice()
+ defender.position.x+=.5
+ burst(.12)
+ assert.deepEqual(chips.instanceMatrix.array,frozen)
+ for(let i=0;i<=110;i++){
+  burst(i/100)
+  assert.ok(chips.instanceMatrix.array.every(Number.isFinite))
+  for(let j=0;j<chips.count;j++)assert.ok(chips.instanceMatrix.array[j*16+13]>.049)
+ }
+ burst(1.2)
+ assert.equal(chips.visible,false)
+ console.log('Ruptura · pausa, trayectoria y rebote OK')
+}
