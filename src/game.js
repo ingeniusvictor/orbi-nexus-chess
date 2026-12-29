@@ -1,3 +1,4 @@
+import {awakening} from './awakening.js'
 import {nexus,routes} from './nexus.js'
 import {rig,labels} from './rig.js'
 import {arena,badge,finish,burst} from './arena.js'
@@ -58,6 +59,17 @@ let frame=0
 function renderSoon(){
  if(!flat&&!frame)frame=requestAnimationFrame(()=>{frame=0;if(updateArena(performance.now(),signal,overhead))renderSoon();renderer.render(scene,cam)})
 }
+function world(id){
+ document.body.dataset.world=id
+ for(const w of ['gaia','termo'])$(w).setAttribute('aria-pressed',String(w===id))
+ try{localStorage.setItem('orbi.world',id)}catch{}
+ renderSoon()
+}
+$('gaia').onclick=()=>world('gaia')
+$('termo').onclick=()=>world('termo')
+let preferred='termo'
+try{if(localStorage.getItem('orbi.world')==='gaia')preferred='gaia'}catch{}
+world(preferred)
 function camera(){
 renderSoon()
 let w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(w,h,false);if(flat){planar();return}cam.aspect=w/h;cam.updateProjectionMatrix()
@@ -135,6 +147,8 @@ let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.c
 duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=Math.PI/2-.33;r.rotation.y=-Math.PI/2+.36
 scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;marks.visible=false
 let energy=a[0]=='b'?violet:({k:0x72ff9f,q:0xe699ff,n:0xffba49}[a[1]]||cyan)
+const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||await load(id+'t'))))
+const awaken=awakening(duel,stones,a[0],energy,a[1])
 const impact=burst(duel,energy)
 let halo=ring(duel,.82,energy,.8),wave=ring(duel,.7,energy,.04)
 $('tip').textContent=({wn:'KINETRIX',wk:'GAIA',wq:'QUANTUM',wp:'SEED',bn:'FRACTURE RIDER',bp:'NULL SEED',bk:'NULL GAIA',bq:'NULL QUANTUM'}[a]||names[a[1]])+'   ✦   '+target.toUpperCase()
@@ -143,13 +157,14 @@ for(let [i,o] of [l,r].entries())if(o.mixer)o.mixer.clipAction(o.clips.find(c=>(
 let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2?energy:0xfff9da,0,0,0,duel,false))
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
-await animate(slow?9000:$('mode').selectedIndex==1?1100:4400,t=>{
+await animate(slow?9000:$('mode').selectedIndex==1?1200:5100,t=>{
 impact.update(t)
-let u=smooth(t*4)*smooth((1-t)*5),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
-cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*1.9;cam.lookAt(new T.Vector3(0,0,overhead?0:.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
-l.position.set(-.94+.73*rush,.08+(a[1]=='n'?.34:.09)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
+let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
+cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*2.8;cam.position.y-=u*.32*Math.sin(Math.PI*t);cam.lookAt(new T.Vector3(0,0,overhead?0:.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
+l.position.set(-.94+("bqkr".includes(a[1])?.24:.73)*rush,.08+(a[1]=='n'?.34:.09)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
 l.pose?.(t,true);r.pose?.(t,false);l.rotation.x=.1*rush;r.rotation.x=-hit*.73
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
+awaken(t,l,r)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
 aura.scale.setScalar(u);bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*14)*.44);light.intensity=bolt.scale.x*26
@@ -243,3 +258,4 @@ $('prev').onclick=()=>{if(index&&!busy)enter(index-1)}
 $('assist').onclick=()=>{if(busy)return;if(game.history().length)return index==6?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
 $('info').textContent=flat?'2D':'3D · WebGL 2'
 draw()
+

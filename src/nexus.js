@@ -11,7 +11,7 @@ export function nexus(board,tiles){
   const obj=new T.Mesh(geometry,mat);obj.position.set(x,y,z);parent.add(obj);return obj
  }
  const plate=new RoundedBoxGeometry(.927,.17,.927,2,.048)
- const pulse={value:9},origin={value:new T.Vector2()},tactical={value:0}
+ const pulse={value:9},origin={value:new T.Vector2()},tactical={value:0},heat={value:0}
  for(const tile of tiles){
   const {x,z}=tile.position
   tile.geometry.dispose();tile.geometry=plate;tile.position.y=-.085
@@ -20,10 +20,10 @@ export function nexus(board,tiles){
   tile.material.metalness=.4;tile.material.roughness=.29
   tile.receiveShadow=true
   tile.material.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{pulse,origin,tactical})
+   Object.assign(shader.uniforms,{pulse,origin,tactical,heat})
    shader.vertexShader='varying vec3 pWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npWorld=(modelMatrix*vec4(position,1.)).xyz;')
    shader.fragmentShader=`varying vec3 pWorld;
-   uniform float pulse,tactical;uniform vec2 origin;
+   uniform float pulse,tactical,heat;uniform vec2 origin;
    float hashN(vec2 p){return fract(sin(dot(p,vec2(42.75,19.83)))*4375.12);}
    float n(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
    return mix(mix(hashN(a),hashN(a+vec2(1,0)),f.x),mix(hashN(a+vec2(0,1)),hashN(a+1.),f.x),f.y);}
@@ -33,6 +33,9 @@ export function nexus(board,tiles){
    float edge=max(cell.x,cell.y);
    vec3 flux=mix(vec3(.52,.13,1.),vec3(.01,.91,1.),smoothstep(-3.,3.,q.y));
    float vein=clouds(q*2.2+clouds(q*1.7)*3.);
+   flux=mix(flux,vec3(1.,.23,.012),heat);
+   float lava=1.-smoothstep(.0,.034,abs(vein-.48));
+   outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.23,.66,.45)+vec3(.56,.056,.002)*lava,heat*(1.-tactical));
    float wave=1.-smoothstep(.0,.52,abs(length(q-origin)-pulse));
    float trim=(1.-smoothstep(.002,.012,abs(edge-.407)))*smoothstep(.23,.32,min(cell.x,cell.y));
    outgoingLight*=1.+(vein-.5)*.76*(1.-tactical);
@@ -86,6 +89,7 @@ export function nexus(board,tiles){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let start=-5000,prev='',angle=0
  return (time,focus,top)=>{
+  heat.value=document.body.dataset.world==='termo'?1:0
   tactical.value=top?1:0;cosmos.visible=!top
   if(top||reduced.matches)return false
   if(prev!==focus){
@@ -134,3 +138,4 @@ export function routes(group,from,moves,xyz){
   obj.owned=true;obj.renderOrder=6;group.add(obj)
  })
 }
+

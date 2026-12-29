@@ -35,3 +35,13 @@ footer button{font-size:12px;padding:7px}
 aside{max-width:560px}
 }
 #tip:not(:empty){width:max-content;max-width:96%} @media(max-width:850px){#tip:not(:empty){width:95%}}
+
+#worlds{display:flex;gap:6px;margin:10px 0}
+#worlds button{flex:1;font:600 12px system-ui;letter-spacing:1.3px;padding:9px}
+#gaia[aria-pressed=true]{color:#afffff;border-color:cyan;background:#06364c}
+#termo[aria-pressed=true]{color:#ffdea9;border-color:#ff9546;background:#562414}
+body[data-world=termo] #stars{background:linear-gradient(0deg,#07031350,transparent),url('/termo.webp') 32% center/cover no-repeat}
+body[data-world=termo] #stars span:nth-child(3n){background:#ffaf43;box-shadow:0 0 8px 2px #ff6700}
+body[data-world=termo] aside{background:linear-gradient(140deg,#28162bed,#0a0818ef);border-color:#fb934855}
+body[data-world=termo] #newGame,body[data-world=termo] button.primary{background:linear-gradient(120deg,#ffe4ad,#ff9848);color:#230f13}
+@media(min-width:851px) and (max-height:860px){aside{padding:12px 16px}aside section{padding:6px 0}#teams .row{padding:3px}#log #moves{height:50px}#status{font-size:23px}#learn,#lab{padding:8px}}
