@@ -1,7 +1,7 @@
 {
  "type":"module",
- "name":"orbi-nexus-chess","private":true,"version":"0.12.0",
- "scripts":{"test":"node test.mjs && node test-rig.mjs && node test-campaign.mjs && node test-study.mjs && node test-director.mjs && node test-personality.mjs","build":"npm test && esbuild src/game.js --bundle --minify --outfile=public/game.js && esbuild src/engine.js --bundle --minify --outfile=public/engine.js","dev":"npm run build && esbuild src/game.js --bundle --outfile=public/game.js --servedir=public"},
+ "name":"orbi-nexus-chess","private":true,"version":"0.13.0",
+ "scripts":{"test":"node test.mjs && node test-rig.mjs && node test-campaign.mjs && node test-study.mjs && node test-director.mjs && node test-personality.mjs && node test-element.mjs","build":"npm test && esbuild src/game.js --bundle --minify --outfile=public/game.js && esbuild src/engine.js --bundle --minify --outfile=public/engine.js","dev":"npm run build && esbuild src/game.js --bundle --outfile=public/game.js --servedir=public"},
  "dependencies":{"chess.js":"1.4.0","three":"0.180.0"},
  "devDependencies":{"esbuild":"0.28.2"}
 }

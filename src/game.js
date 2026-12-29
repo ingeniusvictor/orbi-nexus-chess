@@ -1,5 +1,6 @@
+import {cast,elements} from './element.js'
 import {gesture} from './personality.js'
-import {director,timeline,techniques} from './director.js'
+import {director,timeline} from './director.js'
 import {installGallery} from './gallery.js'
 import {reviewUI} from './review.js'
 import {danger,explain} from './study.js'
@@ -264,18 +265,18 @@ let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));i
 let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target)
 duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=Math.PI/2-.33;r.rotation.y=-Math.PI/2+.36
 scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;marks.visible=false
-let energy=a[0]=='b'?violet:({k:0x72ff9f,q:0xe699ff,n:0xffba49}[a[1]]||cyan)
+const [title,energy,,height]=elements[a],ribbons=cast(duel,a)
 const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||await load(id+'t'))))
 const awaken=awakening(duel,stones,a[0],energy,a[1])
 const power=signature(duel,a[1],energy)
 impact=burst(duel,energy)
 const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,matchMedia('(prefers-reduced-motion: reduce)').matches)
-$('sceneTitle').textContent=techniques[a[1]]+' · '+target.toUpperCase()
+$('sceneTitle').textContent=title+' · '+target.toUpperCase()
 $('film').hidden=false;stage.classList.add('cinematic')
 
 let halo=ring(duel,.82,energy,.8),wave=ring(duel,.7,energy,.04)
 $('tip').textContent=({wn:'KINETRIX',wk:'GAIA',wq:'QUANTUM',wp:'SEED',bn:'FRACTURE RIDER',bp:'NULL SEED',bk:'NULL GAIA',bq:'NULL QUANTUM'}[a]||names[a[1]])+'   ✦   '+target.toUpperCase()
-let aura=ring(duel,1.48,energy,.035),bolt=mesh(new T.OctahedronGeometry(1),0xffffff,0,1,0,duel,false),light=new T.PointLight(a[0]=='w'?cyan:violet,0,5);light.position.set(0,1,1);duel.add(light)
+let aura=ring(duel,1.48,energy,.035),bolt=mesh(new T.OctahedronGeometry(1),0xffffff,0,1,0,duel,false),light=new T.PointLight(energy,0,5);light.position.set(0,1,1);duel.add(light)
 for(let [i,o] of [l,r].entries())if(o.mixer)o.mixer.clipAction(o.clips.find(c=>(i?/hit/i:/attack/i).test(c.name))||o.clips[0]).play()
 let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2?energy:0xfff9da,0,0,0,duel,false))
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
@@ -286,7 +287,7 @@ if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
 if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
 impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
-direct(cam,l,r,t)
+direct(cam,l,r,t,height);ribbons(t,l,r)
 if(t<.76)l.pose?.(t,true)
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
@@ -405,7 +406,7 @@ if(ms.length>1){$('prom').innerHTML='<h2>Promoción</h2>';for(let m of ms){let b
 else if(ms.length)move(ms[0])
 else{selected=game.get(s)?.color==game.turn()&&s!=selected?s:null;draw()}}
 $('lab').hidden=flat
-for(const [key,name] of Object.entries(labels))for(const id of ['atk','def'])$(id).add(new Option(name,key))
+for(const [key,name] of Object.entries(labels))for(const id of ['atk','def'])$(id).add(new Option(id==='atk'?name+' · '+elements[key][0]:name,key))
 $('def').value='bp'
 $('atk').onchange=()=>{
  const c=$('atk').value[0]

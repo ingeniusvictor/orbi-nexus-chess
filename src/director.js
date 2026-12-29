@@ -86,7 +86,7 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce){
  rim.position.set(1,1.3,-.8);group.add(rim)
  const key=new T.PointLight(tint,4,3);key.position.set(-1,1.7,.9);group.add(key)
  const shards=Array.from({length:28},(_,i)=>make(new T.OctahedronGeometry(.07),plasma(i%3?enemy:0xffffff,.84)))
- return (cam,l,r,t)=>{
+ return (cam,l,r,t,height=0)=>{
   const zoom=windowed(t,0,.22,.895,1),guard=windowed(t,.24,.39,.516,.563)
   const recoil=smooth(t,.52,.68),scatter=smooth(t,.56,.81),strike=windowed(t,.39,.51,.54,.72)
   const pose=motion(kind,t)
@@ -109,11 +109,12 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce){
   const floorSize=windowed(t,.03,.2,.84,.985)
   for(const o of [floor,emblem,...rings])o.scale.setScalar(floorSize)
   const victory=windowed(t,.66,.765,.86,.97)
-  const side=reduce?0:1.14*Math.sin(6*(t-.45))
-  const radius=(4.83-.75*strike-.86*victory)*Math.max(1,1.18/cam.aspect)
-  const offset=v(side*sign,(reduce?2.5:1.48+.64*Math.cos(t*8)+.43*strike),sign*radius)
+  const charge=reduce?0:windowed(t,.21,.39,.415,.54)
+  const side=reduce?0:1.14*Math.sin(6*(t-.45))-.55*charge
+  const radius=(4.83-.46*charge-.75*strike-.86*victory)*Math.max(1,1.18/cam.aspect)
+  const offset=v(side*sign,(reduce?2.5:1.48+.64*Math.cos(t*8)+.43*strike+height*charge),sign*radius)
   cam.position.lerpVectors(base,focus.clone().add(offset),zoom)
-  const aim=v(sign*(.12*strike-.68*victory),.82+(kind==='n'?.35*windowed(t,.34,.44,.45,.55):0),0)
+  const aim=v(sign*(.12*strike-.27*charge-.68*victory),.82+(kind==='n'?.35*windowed(t,.34,.44,.45,.55):0),0)
   cam.lookAt(v(0,0,top?0:.4*sign).lerp(focus.clone().add(aim),zoom))
  }
 }

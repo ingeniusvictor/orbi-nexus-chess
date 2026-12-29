@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.12
+# ORBI Nexus Chess · 0.13
 
+En Arena de guardianes puedes elegir el ataque elemental del atacante y verlo a cámara lenta. Cada técnica tiene su propia trayectoria, paleta y altura de cámara durante la carga.
 [Entrar al juego](https://orbi-nexus-chess.vercel.app/)
 
 Juego educativo de ajedrez del universo ORBI. Las capturas representan el resultado de una jugada legal. La presentación de energía nunca altera las reglas.
