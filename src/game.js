@@ -1,3 +1,4 @@
+import {toggleFX,fx} from './fx.js'
 import {awakening} from './awakening.js'
 import {nexus,routes} from './nexus.js'
 import {rig,labels} from './rig.js'
@@ -59,16 +60,22 @@ let frame=0
 function renderSoon(){
  if(!flat&&!frame)frame=requestAnimationFrame(()=>{frame=0;if(updateArena(performance.now(),signal,overhead))renderSoon();renderer.render(scene,cam)})
 }
+const worlds=['gaia','termo','hydro','foton','quantum']
+$('audio').onclick=()=>{
+ const on=toggleFX()
+ $('audio').setAttribute('aria-pressed',String(!!on))
+ $('audio').textContent=on===null?'Sin audio':on?'Audio ✓':'Audio'
+ if(on)setTimeout(()=>fx('step'),100)
+}
 function world(id){
  document.body.dataset.world=id
- for(const w of ['gaia','termo'])$(w).setAttribute('aria-pressed',String(w===id))
+ for(const w of worlds)$(w).setAttribute('aria-pressed',String(w===id))
  try{localStorage.setItem('orbi.world',id)}catch{}
  renderSoon()
 }
-$('gaia').onclick=()=>world('gaia')
-$('termo').onclick=()=>world('termo')
-let preferred='termo'
-try{if(localStorage.getItem('orbi.world')==='gaia')preferred='gaia'}catch{}
+for(const id of worlds)$(id).onclick=()=>{world(id);fx('warp')}
+let preferred='quantum'
+try{const last=localStorage.getItem('orbi.world');if(worlds.includes(last))preferred=last}catch{}
 world(preferred)
 function camera(){
 renderSoon()
@@ -98,7 +105,12 @@ if(q)for(let i=-2;i<=2;i++)mesh(new T.ConeGeometry(.072,.25,5),0xffd375,i*.1,ht*
 return group}
 let gen=0
 function clear(group){group.traverse(m=>{if(m.owned){if(m.isInstancedMesh)m.dispose();m.geometry.dispose();m.material.dispose()}});group.clear()}
+function completed(){
+ try{return JSON.parse(localStorage.getItem('orbi.academy')||'{}')||{}}catch{return {}}
+}
 function draw(){
+if(!lesson)try{localStorage.setItem('orbi.save',JSON.stringify({moves:game.history(),ai,human,flipped,overhead,mode:$('mode').selectedIndex}))}catch{}
+
 renderSoon()
 let g=++gen;clear(pieces);clear(marks)
 let moves=selected?game.moves({square:selected,verbose:true}):[],last=game.history({verbose:true}).at(-1)
@@ -123,7 +135,10 @@ $('light').textContent=ai==2?'J1':human=='w'?'Tú':'IA';$('dark').textContent=ai
 $('rival').textContent=lesson?'Entrenamiento':$('opponent').options[ai].text
 let hist=game.history(),done=lesson&&hist.length,[title,fen,from,to,goal,why]=missions[index]
 $('academy').hidden=!lesson
-$('learn').textContent=lesson?'↩ Volver a mi partida':'✦ Academia ORBI · 7 misiones'
+const solved=completed()
+if(done){solved[fen]=true;try{localStorage.setItem('orbi.academy',JSON.stringify(solved))}catch{}}
+$('learn').textContent=lesson?'↩ Volver a mi partida':'✦ Academia ORBI · '+missions.filter(m=>solved[m[1]]).length+'/'+missions.length
+$('levels').replaceChildren(...missions.map(([label,key],i)=>new Option((solved[key]?'✓ ':'')+(i+1)+' · '+label,i,false,i===index)))
 $('log').hidden=lesson
 $('teams').hidden=lesson
 if(lesson){
@@ -131,7 +146,7 @@ if(lesson){
  $('tip').textContent=done?why:hint?'Toca '+from+' y luego '+to+'.':goal
  $('level').textContent='MISIÓN '+(index+1)+' / '+missions.length+'   '+(done?'✓':'')
  $('goal').textContent=done?why:goal
- $('assist').textContent=done?(index==6?'Finalizar academia':'Siguiente misión  ›'):hint?'Ocultar pista':'Ver pista'
+ $('assist').textContent=done?(index===missions.length-1?'Finalizar academia':'Siguiente misión  ›'):hint?'Ocultar pista':'Ver pista'
  $('path').textContent=done?from+' → '+to:hint?from+' → '+to+' · '+tips[game.get(from).type]:''
  $('prev').disabled=index==0
 }
@@ -139,7 +154,7 @@ $('count').textContent=hist.length+' jugadas';$('moves').textContent=hist.map((a
 $('undo').disabled=!hist.length||busy
 }
 function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.min(1,(now-start)/ms);fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
-function lock(v){busy=v;for(let id of ['lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
+function lock(v){busy=v;for(let id of ['levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
 async function fight(a,b,target,slow=false){
 try{
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
@@ -157,7 +172,10 @@ for(let [i,o] of [l,r].entries())if(o.mixer)o.mixer.clipAction(o.clips.find(c=>(
 let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2?energy:0xfff9da,0,0,0,duel,false))
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
+let phase=0
 await animate(slow?9000:$('mode').selectedIndex==1?1200:5100,t=>{
+if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
+if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
 impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
 cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*2.8;cam.position.y-=u*.32*Math.sin(Math.PI*t);cam.lookAt(new T.Vector3(0,0,overhead?0:.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
@@ -191,7 +209,7 @@ lock(true);selected=null
 try{
 if(flat){}else if(m.captured&&$('mode').selectedIndex!=2)await fight(m.color+m.piece,(m.color=='w'?'b':'w')+m.captured,m.to)
 else{let o=pieces.getObjectByName(m.from);await animate(250,t=>{o.position.lerpVectors(xyz(m.from),xyz(m.to),t);o.position.y=Math.sin(Math.PI*t)*.28})}
-game.move(m)
+game.move(m);if(!m.captured||flat||$('mode').selectedIndex===2)fx('step',xyz(m.to).x/5)
 }finally{lock(false);draw();think()}}
 let hovered
 renderer.domElement.onpointermove=e=>{
@@ -239,7 +257,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&busy)skip=true})
 async function preview(a,b,slow){if(busy){skip=true;return}if(computer())return;lock(true);try{await fight(a,b,'e4',slow)}finally{lock(false);draw()}}
 $('view').hidden=flat
 $('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera();draw()}
-$('flip').onclick=()=>{flipped=!flipped;camera()}
+$('flip').onclick=()=>{flipped=!flipped;camera();draw()}
 $('undo').onclick=()=>{serial++;game.undo();if(computer())game.undo();selected=null;draw();think()}
 $('newGame').onclick=()=>$('setup').showModal()
 $('start').onclick=()=>{if(busy)return;lesson=false;game.reset();ai=$('opponent').selectedIndex;human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
@@ -253,9 +271,36 @@ function enter(i){
 function back(){
  serial++;lesson=false;game.reset();for(let m of parked.hist)game.move(m);ai=parked.ai;human=parked.human;flipped=parked.flipped;selected=null;camera();draw();think()
 }
-$('learn').onclick=()=>{if(busy)return;if(lesson)return back();parked={hist:game.history(),ai,human,flipped};enter(0)}
+$('learn').onclick=()=>{if(busy)return;if(lesson)return back();parked={hist:game.history(),ai,human,flipped};enter(Math.max(0,missions.findIndex(m=>!completed()[m[1]])))}
+$('levels').onchange=()=>{if(lesson&&!busy)enter(Number($('levels').value))}
 $('prev').onclick=()=>{if(index&&!busy)enter(index-1)}
-$('assist').onclick=()=>{if(busy)return;if(game.history().length)return index==6?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
+$('assist').onclick=()=>{if(busy)return;if(game.history().length)return index===missions.length-1?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
 $('info').textContent=flat?'2D':'3D · WebGL 2'
-draw()
-
+$('mode').onchange=()=>{if(!busy)draw()}
+try{
+ const saved=JSON.parse(localStorage.getItem('orbi.save'))
+ if(saved&&[0,1,2].includes(saved.ai)&&['b','w'].includes(saved.human)){
+  for(const move of saved.moves)game.move(move)
+  ai=saved.ai;human=saved.human;flipped=!!saved.flipped;overhead=!!saved.overhead
+  $('mode').selectedIndex=saved.mode
+  $('opponent').selectedIndex=ai;$('side').selectedIndex=human==='b'?1:0
+  $('view').textContent=overhead?'Vista orbital':'Vista táctica'
+ }
+}catch{game.reset()}
+function portal(open){
+ $('portal').hidden=!open
+ document.body.classList.toggle('intro',open)
+ document.querySelector('main').inert=open
+ $('show').disabled=computer();$('train').textContent=lesson?'Volver a misión':'Academia';$('play').textContent=game.history().length?'Continuar partida　 →':'Entrar al tablero　 →'
+ if(open){serial++;$('play').focus({preventScroll:true})}
+ else if(!lesson)think()
+ camera()
+}
+$('show').hidden=flat
+$('home').onclick=()=>{if(!busy)portal(true)}
+$('home').onkeydown=e=>{if(e.key==='Enter')$('home').click()}
+$('play').onclick=()=>portal(false)
+$('train').onclick=()=>{portal(false);if(!lesson)$('learn').click()}
+$('show').onclick=()=>{portal(false);if(!computer())$('demo').click()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('portal').hidden)portal(false)})
+draw();portal(true)

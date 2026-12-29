@@ -2,7 +2,7 @@ import {Chess} from "chess.js";
 import {readFileSync as read} from "node:fs";
 import assert from "node:assert/strict";
 const levels=JSON.parse(read("src/missions.json"));
-assert.equal(levels.length,7);
+assert.equal(levels.length,10);
 for(const [name,fen,from,to] of levels){
  const game=new Chess(fen);
  assert(game.move({from,to}), name);
@@ -14,4 +14,5 @@ for(const side of "wb")for(const piece of "prnbqk")for(const form of "gt"){
  assert.equal(file.toString("ascii",0,4),"glTF");
  assert.equal(file.readUInt32LE(8),file.length);
 }
-console.log("7 misiones y 22 modelos verificados");
+console.log("10 misiones y 22 modelos verificados");
+

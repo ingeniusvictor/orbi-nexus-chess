@@ -11,7 +11,7 @@ export function nexus(board,tiles){
   const obj=new T.Mesh(geometry,mat);obj.position.set(x,y,z);parent.add(obj);return obj
  }
  const plate=new RoundedBoxGeometry(.927,.17,.927,2,.048)
- const pulse={value:9},origin={value:new T.Vector2()},tactical={value:0},heat={value:0}
+ const pulse={value:9},origin={value:new T.Vector2()},tactical={value:0},heat={value:0},realm={value:0}
  for(const tile of tiles){
   const {x,z}=tile.position
   tile.geometry.dispose();tile.geometry=plate;tile.position.y=-.085
@@ -20,10 +20,10 @@ export function nexus(board,tiles){
   tile.material.metalness=.4;tile.material.roughness=.29
   tile.receiveShadow=true
   tile.material.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,{pulse,origin,tactical,heat})
+   Object.assign(shader.uniforms,{pulse,origin,tactical,heat,realm})
    shader.vertexShader='varying vec3 pWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npWorld=(modelMatrix*vec4(position,1.)).xyz;')
    shader.fragmentShader=`varying vec3 pWorld;
-   uniform float pulse,tactical,heat;uniform vec2 origin;
+   uniform float pulse,tactical,heat,realm;uniform vec2 origin;
    float hashN(vec2 p){return fract(sin(dot(p,vec2(42.75,19.83)))*4375.12);}
    float n(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
    return mix(mix(hashN(a),hashN(a+vec2(1,0)),f.x),mix(hashN(a+vec2(0,1)),hashN(a+1.),f.x),f.y);}
@@ -40,6 +40,21 @@ export function nexus(board,tiles){
    float trim=(1.-smoothstep(.002,.012,abs(edge-.407)))*smoothstep(.23,.32,min(cell.x,cell.y));
    outgoingLight*=1.+(vein-.5)*.76*(1.-tactical);
    outgoingLight+=flux*(.11*pow(1.-abs(vein-.5),25.)+.46*trim+.32*smoothstep(.44,.463,edge)+.43*wave)*(1.-tactical);
+   if(tactical<.5){
+    if(realm==1.){
+     float foam=pow(.5+.5*sin(q.y*12.+vein*22.+q.x*3.),9.);
+     outgoingLight=outgoingLight*vec3(.38,1.,1.22)+vec3(.01,.19,.28)*foam;
+    }
+    if(realm==2.){
+     float ray=pow(abs(cos(atan(q.y,q.x)*16.+vein)),32.);
+     outgoingLight=outgoingLight*vec3(1.65,1.02,.53)+vec3(.29,.16,.03)*ray;
+    }
+    if(realm==3.){
+     vec2 warped=fract((q+vec2(q.y,-q.x))*.82+vein*.13)-.5;
+     float portal=1.-smoothstep(.0,.037,abs(length(warped)-.33));
+     outgoingLight=outgoingLight*vec3(1.15,.52,1.28)+vec3(.17,.025,.33)*portal;
+    }
+   }
    #include <opaque_fragment>`)
   }
  }
@@ -89,6 +104,7 @@ export function nexus(board,tiles){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let start=-5000,prev='',angle=0
  return (time,focus,top)=>{
+  realm.value=({hydro:1,foton:2,quantum:3})[document.body.dataset.world]||0
   heat.value=document.body.dataset.world==='termo'?1:0
   tactical.value=top?1:0;cosmos.visible=!top
   if(top||reduced.matches)return false

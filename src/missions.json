@@ -1,9 +1,82 @@
 [
-["SEED · Primer brote","6k1/8/8/4p3/3P4/8/8/6K1 w - - 0 1","d4","e5","Captura al peón violeta con SEED.","El peón avanza de frente, pero captura en diagonal."],
-["KINETRIX · Salto orbital","6k1/8/4p3/3P4/3N4/8/8/6K1 w - - 0 1","d4","e6","Salta sobre tu aliado y captura al peón.","El caballo salta en L. El peón de d5 no bloquea su camino."],
-["Alfil · Haz diagonal","6k1/8/5r2/8/8/2B5/8/6K1 w - - 0 1","c3","f6","Encuentra la diagonal que alcanza la torre.","El alfil recorre diagonales libres y conserva el color de su casilla."],
-["Torre · Línea de energía","6k1/8/2b5/8/8/8/2R5/6K1 w - - 0 1","c2","c6","Captura el alfil por la columna c.","La torre viaja en línea recta. Ninguna pieza ocupaba el camino."],
-["QUANTUM · Doble alcance","6k1/8/5n2/8/3Q4/8/8/6K1 w - - 0 1","d4","f6","Captura al caballo con QUANTUM.","La reina combina los recorridos del alfil y de la torre."],
-["GAIA · Escapa del jaque","6k1/8/8/8/8/8/4r3/4K3 w - - 0 1","e1","e2","GAIA está en jaque. Captura la torre sin correr peligro.","El rey puede tomar la torre porque nadie defiende e2."],
-["QUANTUM · Jaque mate","7k/8/5KQ1/8/8/8/8/8 w - - 0 1","g6","g7","Da mate en una jugada con la reina.","GAIA protege a QUANTUM en g7. El rey rival está en jaque y no tiene salida."]
+ [
+  "SEED · Primer brote",
+  "6k1/8/8/4p3/3P4/8/8/6K1 w - - 0 1",
+  "d4",
+  "e5",
+  "Captura al peón violeta con SEED.",
+  "El peón avanza de frente, pero captura en diagonal."
+ ],
+ [
+  "KINETRIX · Salto orbital",
+  "6k1/8/4p3/3P4/3N4/8/8/6K1 w - - 0 1",
+  "d4",
+  "e6",
+  "Salta sobre tu aliado y captura al peón.",
+  "El caballo salta en L. El peón de d5 no bloquea su camino."
+ ],
+ [
+  "Alfil · Haz diagonal",
+  "6k1/8/5r2/8/8/2B5/8/6K1 w - - 0 1",
+  "c3",
+  "f6",
+  "Encuentra la diagonal que alcanza la torre.",
+  "El alfil recorre diagonales libres y conserva el color de su casilla."
+ ],
+ [
+  "Torre · Línea de energía",
+  "6k1/8/2b5/8/8/8/2R5/6K1 w - - 0 1",
+  "c2",
+  "c6",
+  "Captura el alfil por la columna c.",
+  "La torre viaja en línea recta. Ninguna pieza ocupaba el camino."
+ ],
+ [
+  "QUANTUM · Doble alcance",
+  "6k1/8/5n2/8/3Q4/8/8/6K1 w - - 0 1",
+  "d4",
+  "f6",
+  "Captura al caballo con QUANTUM.",
+  "La reina combina los recorridos del alfil y de la torre."
+ ],
+ [
+  "GAIA · Escapa del jaque",
+  "6k1/8/8/8/8/8/4r3/4K3 w - - 0 1",
+  "e1",
+  "e2",
+  "GAIA está en jaque. Captura la torre sin correr peligro.",
+  "El rey puede tomar la torre porque nadie defiende e2."
+ ],
+ [
+  "GAIA · Refugio",
+  "4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1",
+  "e1",
+  "g1",
+  "Protege a GAIA con el enroque corto. Mueve primero al rey.",
+  "El rey recorre dos casillas y la torre pasa a f1. El rey no puede estar en jaque ni cruzar o terminar en una casilla atacada."
+ ],
+ [
+  "KINETRIX · Doble ataque",
+  "3r3k/8/8/4N3/8/8/8/6K1 w - - 0 1",
+  "e5",
+  "f7",
+  "Busca el salto que amenace al rey y a la torre a la vez.",
+  "Desde f7, KINETRIX ataca h8 y d8. El rey debe escapar y la torre queda al alcance del caballo."
+ ],
+ [
+  "Alfil · Jaque descubierto",
+  "4k3/8/8/2p5/8/4B3/8/4R1K1 w - - 0 1",
+  "e3",
+  "c5",
+  "Captura el peón con el alfil para descubrir el ataque de tu torre.",
+  "Al salir de la columna e, el alfil abre la línea entre la torre y el rey enemigo. La torre da jaque sin moverse."
+ ],
+ [
+  "QUANTUM · Jaque mate",
+  "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+  "g6",
+  "g7",
+  "Da mate en una jugada con la reina.",
+  "GAIA protege a QUANTUM en g7. El rey rival está en jaque y no tiene salida."
+ ]
 ]
