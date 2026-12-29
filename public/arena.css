@@ -124,3 +124,13 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
 #pose{margin:0;width:auto;flex:1}
 #heroTip{margin:10px 0 0}
 @media(max-width:540px){#gallery .row{gap:5px;flex-wrap:wrap}#gallery .row>*{font-size:13px;padding:7px}}
+#film:not([hidden]){position:absolute;bottom:12px;left:5%;width:90%;display:flex;gap:6px;align-items:center;justify-content:space-between;padding:10px 13px;z-index:4;overflow:hidden;background:linear-gradient(100deg,#030917f7,#100923de);border:1px solid #a6caff4d;border-radius:12px}
+#film button{padding:8px 12px;font-size:14px}
+#sceneTitle{font-size:13px;color:#adefff;text-transform:uppercase}
+#progressFilm{position:absolute;bottom:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,#57faff,#ca86ff);transform-origin:left}
+.cinematic footer{visibility:hidden}
+.cinematic #tip:not(:empty){top:14px;font-size:16px;font-weight:700;letter-spacing:2px;background:linear-gradient(95deg,#0b1f3aef,#231033ea);border-radius:5px;padding:12px 22px}
+@media(max-width:740px){#film:not([hidden]){width:98%;left:1%;padding:6px}#sceneTitle{font-size:10px;letter-spacing:0}#film button{font-size:12px;padding:6px}#film div{white-space:nowrap}.cinematic #tip:not(:empty){font-size:12px;letter-spacing:1px;padding:8px}}
+#orbitTools:not([hidden]){position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:85px;display:flex;align-items:center;gap:12px;color:white;background:#060a19db;padding:9px 15px;border-radius:14px;white-space:nowrap}
+#orbitControl{width:min(190px,37vw);padding:0;accent-color:#8efaff}
+@media(max-width:740px){#orbitTools:not([hidden]){bottom:65px;font-size:10px}#film button{padding:6px 4px}}

@@ -1,4 +1,4 @@
-# ORBI Nexus Chess · 0.10
+# ORBI Nexus Chess · 0.11
 
 [Entrar al juego](https://orbi-nexus-chess.vercel.app/)
 
@@ -23,3 +23,9 @@ Ver [canon](docs/ORBI_CANON.md). Los avisos de Three.js y chess.js se conservan 
 - **Guía** en partida normal. Las casillas naranjas indican que el oponente tiene una captura legal de la pieza tras mover, incluso al paso. Una casilla sin aviso no garantiza seguridad a largo plazo.
 - **Pista** recomienda un movimiento mediante el motor local y muestra una explicación breve. La decisión queda en manos del jugador.
 - **Analizar** recorre posiciones anteriores sin modificar la partida. Admite exportar PGN y revivir capturas en 3D. El visor de análisis usa iniciales españolas y el archivo utiliza SAN internacional.
+
+## Duelos · 0.11
+
+Las seis trayectorias se asignan por tipo de pieza. La cámara acompaña la anticipación, el impacto y el regreso al tablero. El control Pausa habilita un giro de −180° a +180°. Seguir recupera el encuadre del duelo. El botón de velocidad alterna 1× y 0,5×. Escape permite omitir la secuencia. Para desactivar duelos, elegir Ajedrez puro.
+
+Las pruebas de trayectorias validan muestras numéricas. La revisión de deformaciones de armaduras y de intersecciones entre personajes sigue siendo visual.

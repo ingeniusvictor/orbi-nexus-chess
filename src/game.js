@@ -1,3 +1,4 @@
+import {director,timeline,techniques} from './director.js'
 import {installGallery} from './gallery.js'
 import {reviewUI} from './review.js'
 import {danger,explain} from './study.js'
@@ -198,17 +199,79 @@ if(campaign){
 }
 function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.max(0,Math.min(1,(now-start)/ms));fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
 function lock(v){busy=v;for(let id of ['mentor','suggest','inspect','journey','levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
+let cinema=null
+const orbitControl=$('orbitControl')
+function aimPaused(){
+ if(!cinema?.paused)return
+ const {origin,rotation}=cinema
+ const axis=new T.Vector3(0,1,0)
+ const angle=Number(orbitControl.value)*Math.PI/180
+ cam.position.copy(origin).sub(duel.position).applyAxisAngle(axis,angle).add(duel.position)
+ cam.quaternion.copy(rotation).premultiply(new T.Quaternion().setFromAxisAngle(axis,angle))
+ renderSoon()
+}
+orbitControl.oninput=aimPaused
+
+function pauseDuel(){
+ if(!cinema)return
+ cinema.paused=!cinema.paused
+ if(cinema.paused){
+  cinema.origin=cam.position.clone();cinema.rotation=cam.quaternion.clone()
+ }else{
+  cam.position.copy(cinema.origin);cam.quaternion.copy(cinema.rotation)
+ }
+ orbitControl.value=0
+ $('orbitTools').hidden=!cinema.paused
+ $('freeze').textContent=cinema.paused?'Seguir':'Pausa'
+ cinema.last=performance.now()
+}
+$('freeze').onclick=pauseDuel
+$('exitFight').onclick=()=>{skip=true}
+$('rate').onclick=()=>{
+ if(!cinema)return
+ cinema.rate=cinema.rate===1?.5:1
+ $('rate').textContent=cinema.rate===1?'1×':'0,5×'
+}
+function film(ms,slow,paint){
+ const state=cinema={last:performance.now(),time:0,rate:slow?.5:1,paused:false}
+ $('freeze').textContent='Pausa';$('rate').textContent=slow?'0,5×':'1×'
+ return new Promise((resolve,reject)=>{
+  function step(now){
+   try{
+    const dt=Math.max(0,now-state.last)
+    state.last=now
+    if(skip){resolve();return}
+    if(!state.paused){
+     state.time+=dt*state.rate
+     const u=Math.min(1,state.time/ms)
+     $('progressFilm').style.transform='scaleX('+u+')'
+     paint(timeline(u));renderSoon()
+     if(u>=1){resolve();return}
+    }
+    requestAnimationFrame(step)
+   }catch(err){reject(err)}
+  }
+  requestAnimationFrame(step)
+ })
+}
 async function fight(a,b,target,slow=false){
+let impact
 try{
+$('tip').textContent='Materializando guardianes…'
+
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
-let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target),end=focus.clone().add(new T.Vector3(.35,2.35,sign*4.6).multiplyScalar(Math.max(1,1.12/cam.aspect)))
+let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target)
 duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=Math.PI/2-.33;r.rotation.y=-Math.PI/2+.36
 scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;marks.visible=false
 let energy=a[0]=='b'?violet:({k:0x72ff9f,q:0xe699ff,n:0xffba49}[a[1]]||cyan)
 const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||await load(id+'t'))))
 const awaken=awakening(duel,stones,a[0],energy,a[1])
 const power=signature(duel,a[1],energy)
-const impact=burst(duel,energy)
+impact=burst(duel,energy)
+const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,matchMedia('(prefers-reduced-motion: reduce)').matches)
+$('sceneTitle').textContent=techniques[a[1]]+' · '+target.toUpperCase()
+$('film').hidden=false;stage.classList.add('cinematic')
+
 let halo=ring(duel,.82,energy,.8),wave=ring(duel,.7,energy,.04)
 $('tip').textContent=({wn:'KINETRIX',wk:'GAIA',wq:'QUANTUM',wp:'SEED',bn:'FRACTURE RIDER',bp:'NULL SEED',bk:'NULL GAIA',bq:'NULL QUANTUM'}[a]||names[a[1]])+'   ✦   '+target.toUpperCase()
 let aura=ring(duel,1.48,energy,.035),bolt=mesh(new T.OctahedronGeometry(1),0xffffff,0,1,0,duel,false),light=new T.PointLight(a[0]=='w'?cyan:violet,0,5);light.position.set(0,1,1);duel.add(light)
@@ -217,14 +280,13 @@ let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
 let phase=0
-await animate(slow?9000:$('mode').selectedIndex==1?1200:5100,t=>{
+await film(!slow&&$('mode').selectedIndex===1?1200:5400,slow,t=>{
 if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
 if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
 impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
-cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*2.8;cam.position.y-=u*.32*Math.sin(Math.PI*t);cam.lookAt(new T.Vector3(0,0,overhead?0:.4*sign).lerp(focus.clone().add(new T.Vector3(0,.75,0)),u))
-l.position.set(-.94+("bqkr".includes(a[1])?.24:.73)*rush,.08+(a[1]=='n'?.34:.09)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
-l.pose?.(t,true);r.pose?.(t,false);l.rotation.x=.1*rush;r.rotation.x=-hit*.73
+direct(cam,l,r,t)
+l.pose?.(t,true);r.pose?.(t,false)
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 awaken(t,l,r);power(t,l,r)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
@@ -232,8 +294,9 @@ halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u
 aura.scale.setScalar(u);bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*14)*.44);light.intensity=bolt.scale.x*26
 sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
 })
-impact.dispose()
+
 } catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
+cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose()
 duel.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})
 scene.children.forEach(o=>{if(o.isSprite)o.visible=true});clear(duel);pieces.visible=marks.visible=true;camera()}}
 let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()
@@ -349,7 +412,7 @@ $('atk').onchange()
 $('lab').onclick=()=>{if(!busy&&!computer())$('arena').showModal()}
 $('watch').onclick=()=>{$('arena').close();preview($('atk').value,$('def').value,$('slow').checked)}
 $('demo').onclick=()=>preview('wn','bp',false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&busy)skip=true})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&busy)skip=true;if(e.code==='Space'&&cinema&&e.target.tagName!=='BUTTON'){e.preventDefault();pauseDuel()}})
 async function preview(a,b,slow,square='e4'){if(busy){skip=true;return}if(computer())return;lock(true);try{await fight(a,b,square,slow)}finally{lock(false);draw()}}
 $('view').hidden=flat
 $('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista orbital':'Vista táctica';camera();draw()}
