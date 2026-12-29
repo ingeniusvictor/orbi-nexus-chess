@@ -79,3 +79,18 @@ body[data-world=quantum] #stars{background:url(/quantum.webp) 18% center/cover}
 header b{font-size:14px}header button{font-size:12px;padding:6px}
 }
 @media(min-width:851px) and (max-height:805px){#worlds{margin:5px 0}#worlds button{padding:5px 0}aside #moves{height:44px}}
+#story,#journey,#chapters button{width:100%;border:1px solid #b4a3ff80;background:linear-gradient(110deg,#331950ef,#10264af5);color:#f1eaff}
+#journey{margin-bottom:7px;padding:7px}
+#chapters button{text-align:left;margin:4px 0}
+#story:hover,#journey:hover,#chapters button:hover{border-color:white}
+#worlds[hidden]{display:none}
+@media(min-width:851px) and (max-height:850px){aside #moves{height:34px}aside #lab,aside #learn,aside #journey{margin-bottom:5px!important;padding:6px}aside section{padding:4px 0}}
+.victory{position:absolute;pointer-events:none;z-index:7;top:44%;left:0;width:100%;text-align:center;font:900 clamp(26px,4vw,54px)/1.2 system-ui;text-transform:uppercase;background:linear-gradient(90deg,transparent,#02041bfa 20%,#151031fa 80%,transparent);padding:18px 0;color:#fff;text-shadow:0 0 25px #51ebff}
+.victory small{display:block;color:#ffd994;margin-bottom:8px}
+.victory span{position:absolute;top:50%;left:50%;width:4px;height:4px;background:#fff1b7;box-shadow:0 0 10px cyan;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.victory{animation:win 2.75s both}
+.victory span{animation:scatter 1.6s ease-out}
+@keyframes win{0%,100%{opacity:0;transform:scale(.88)}15%,80%{opacity:1;transform:scale(1)}}
+@keyframes scatter{from{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y))}}
+}

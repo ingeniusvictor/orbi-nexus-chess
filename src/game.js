@@ -1,3 +1,7 @@
+import {victory,signature} from './finish.js'
+import {chapters} from './campaign.js'
+let campaign=false,chapter=0,worker=null
+function trophies(){try{return JSON.parse(localStorage.getItem('orbi.medals'))||{}}catch{return {}}}
 import {toggleFX,fx} from './fx.js'
 import {awakening} from './awakening.js'
 import {nexus,routes} from './nexus.js'
@@ -67,10 +71,10 @@ $('audio').onclick=()=>{
  $('audio').textContent=on===null?'Sin audio':on?'Audio ✓':'Audio'
  if(on)setTimeout(()=>fx('step'),100)
 }
-function world(id){
+function world(id,persist=true){
  document.body.dataset.world=id
  for(const w of worlds)$(w).setAttribute('aria-pressed',String(w===id))
- try{localStorage.setItem('orbi.world',id)}catch{}
+ if(persist)try{localStorage.setItem('orbi.world',id)}catch{}
  renderSoon()
 }
 for(const id of worlds)$(id).onclick=()=>{world(id);fx('warp')}
@@ -109,6 +113,7 @@ function completed(){
  try{return JSON.parse(localStorage.getItem('orbi.academy')||'{}')||{}}catch{return {}}
 }
 function draw(){
+if(!game.isCheckmate())stage.querySelector(".victory")?.remove()
 if(!lesson)try{localStorage.setItem('orbi.save',JSON.stringify({moves:game.history(),ai,human,flipped,overhead,mode:$('mode').selectedIndex}))}catch{}
 
 renderSoon()
@@ -136,12 +141,12 @@ $('rival').textContent=lesson?'Entrenamiento':$('opponent').options[ai].text
 let hist=game.history(),done=lesson&&hist.length,[title,fen,from,to,goal,why]=missions[index]
 $('academy').hidden=!lesson
 const solved=completed()
-if(done){solved[fen]=true;try{localStorage.setItem('orbi.academy',JSON.stringify(solved))}catch{}}
+if(done&&!campaign){solved[fen]=true;try{localStorage.setItem('orbi.academy',JSON.stringify(solved))}catch{}}
 $('learn').textContent=lesson?'↩ Volver a mi partida':'✦ Academia ORBI · '+missions.filter(m=>solved[m[1]]).length+'/'+missions.length
 $('levels').replaceChildren(...missions.map(([label,key],i)=>new Option((solved[key]?'✓ ':'')+(i+1)+' · '+label,i,false,i===index)))
 $('log').hidden=lesson
 $('teams').hidden=lesson
-if(lesson){
+if(lesson&&!campaign){
  $('status').textContent=done?(game.isCheckmate()?'¡Jaque mate!':'¡Lo lograste!'):title
  $('tip').textContent=done?why:hint?'Toca '+from+' y luego '+to+'.':goal
  $('level').textContent='MISIÓN '+(index+1)+' / '+missions.length+'   '+(done?'✓':'')
@@ -151,10 +156,27 @@ if(lesson){
  $('prev').disabled=index==0
 }
 $('count').textContent=hist.length+' jugadas';$('moves').textContent=hist.map((a,i)=>i%2?a+'\n':(1+i/2)+'.  '+a.padEnd(11)).join('')||'El centro es clave.\nPrueba e4 o d4.';$('moves').scrollTop=999999
-$('undo').disabled=!hist.length||busy
+$('undo').disabled=!hist.length||busy||campaign
+$('worlds').hidden=campaign
+$('levels').hidden=campaign
+$('journey').hidden=lesson
+$('journey').textContent='Campaña · '+Object.keys(trophies()).length+'/5'
+if(campaign){
+ const [realm,headline,,line,task,why]=chapters[chapter],won=game.isCheckmate(),next=line[hist.length]
+ if(won){const medals=trophies();medals[realm]=true;try{localStorage.setItem('orbi.medals',JSON.stringify(medals))}catch{}}
+ $('level').textContent=realm.toUpperCase()+'   /   '+(chapter+1)+' de 5'
+ $('status').textContent=won?'¡Mundo liberado!':headline
+ $('tip').textContent=won?why:hist.length?'Encuentra el mate en una.':task
+ $('goal').textContent=won?why:task
+ $('path').textContent=!won&&hint&&next?next.slice(0,2)+' → '+next.slice(2):''
+ $('assist').textContent=won?(chapter===4?'Completar campaña':'Siguiente mundo'):hint?'Ocultar pista':'Ver pista'
+ $('prev').disabled=false
+ $('prev').textContent='Reiniciar'
+ $('prev').setAttribute('aria-label','Reiniciar capítulo')
+}else{$('prev').textContent='‹';$('prev').setAttribute('aria-label','Anterior')}
 }
 function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.min(1,(now-start)/ms);fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
-function lock(v){busy=v;for(let id of ['levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
+function lock(v){busy=v;for(let id of ['journey','levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
 async function fight(a,b,target,slow=false){
 try{
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
@@ -164,6 +186,7 @@ scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;
 let energy=a[0]=='b'?violet:({k:0x72ff9f,q:0xe699ff,n:0xffba49}[a[1]]||cyan)
 const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||await load(id+'t'))))
 const awaken=awakening(duel,stones,a[0],energy,a[1])
+const power=signature(duel,a[1],energy)
 const impact=burst(duel,energy)
 let halo=ring(duel,.82,energy,.8),wave=ring(duel,.7,energy,.04)
 $('tip').textContent=({wn:'KINETRIX',wk:'GAIA',wq:'QUANTUM',wp:'SEED',bn:'FRACTURE RIDER',bp:'NULL SEED',bk:'NULL GAIA',bq:'NULL QUANTUM'}[a]||names[a[1]])+'   ✦   '+target.toUpperCase()
@@ -182,7 +205,7 @@ cam.position.lerpVectors(base,end,u);cam.position.x+=u*(t-.5)*2.8;cam.position.y
 l.position.set(-.94+("bqkr".includes(a[1])?.24:.73)*rush,.08+(a[1]=='n'?.34:.09)*Math.sin(Math.PI*rush),0);r.position.set(.86+.55*hit,.08+.22*Math.sin(hit*Math.PI),0)
 l.pose?.(t,true);r.pose?.(t,false);l.rotation.x=.1*rush;r.rotation.x=-hit*.73
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
-awaken(t,l,r)
+awaken(t,l,r);power(t,l,r)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
 aura.scale.setScalar(u);bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*14)*.44);light.intensity=bolt.scale.x*26
@@ -194,7 +217,25 @@ duel.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})
 scene.children.forEach(o=>{if(o.isSprite)o.visible=true});clear(duel);pieces.visible=marks.visible=true;camera()}}
 let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()
 function think(){
+worker?.terminate();worker=null
 let id=++serial;if(!computer())return
+if(ai===3&&typeof Worker!=='undefined'){
+ try{
+ const engine=worker=new Worker('/engine.js')
+ $('tip').textContent='IA · Calculando…'
+ const finish=san=>{
+  if(engine!==worker||id!==serial){engine.terminate();return}
+  engine.terminate();worker=null
+  const moves=game.moves({verbose:true})
+  move(moves.find(m=>m.san===san)||moves[0])
+ }
+ engine.onmessage=e=>finish(e.data)
+ engine.onerror=()=>finish(null)
+ engine.postMessage(game.history())
+ setTimeout(()=>{if(worker===engine)finish(null)},6000)
+ return
+ }catch{}
+}
 setTimeout(()=>{
 if(id!==serial)return
 let val={p:1,n:3,b:3.2,r:5,q:9,k:100},best=-Infinity,pick
@@ -209,7 +250,19 @@ lock(true);selected=null
 try{
 if(flat){}else if(m.captured&&$('mode').selectedIndex!=2)await fight(m.color+m.piece,(m.color=='w'?'b':'w')+m.captured,m.to)
 else{let o=pieces.getObjectByName(m.from);await animate(250,t=>{o.position.lerpVectors(xyz(m.from),xyz(m.to),t);o.position.y=Math.sin(Math.PI*t)*.28})}
-game.move(m);if(!m.captured||flat||$('mode').selectedIndex===2)fx('step',xyz(m.to).x/5)
+game.move(m)
+if(campaign&&game.turn()==='b'&&!game.isGameOver()){
+ const reply=game.moves({verbose:true})[0]
+ draw()
+ if(!flat&&!skip)await animate(350,()=>{})
+ if(!flat&&!skip&&reply.captured&&$('mode').selectedIndex!==2)await fight('b'+reply.piece,'w'+reply.captured,reply.to)
+ game.move(reply)
+}
+if(game.isCheckmate()){
+ victory(stage,'Jaque mate',campaign?chapters[chapter][0].toUpperCase()+' · Mundo liberado':(game.turn()==='w'?'THE BLACKOUT':'ORBI')+' · Victoria')
+ fx('warp')
+}
+if(!m.captured||flat||$('mode').selectedIndex===2)fx('step',xyz(m.to).x/5)
 }finally{lock(false);draw();think()}}
 let hovered
 renderer.domElement.onpointermove=e=>{
@@ -236,6 +289,15 @@ if(!flat&&!overhead&&!selected){let hit=ray.intersectObjects(pieces.children,tru
 if(flat){let x=Math.floor((e.clientX-rect.left-ox)/stepSize),y=Math.floor((e.clientY-rect.top-oy)/stepSize);if(x<0||y<0||x>7||y>7)return;s=tiles[(flipped?7-x:x)*8+(flipped?7-y:y)].name}
 if(!s)return
 let ms=selected?game.moves({square:selected,verbose:true}).filter(m=>m.to==s):[]
+if(campaign){
+ const line=chapters[chapter][3],ply=game.history().length
+ if(ms.length){
+  const m=ms[0]
+  if(line[ply]!==m.from+m.to&&!m.san.includes('#')){$('tip').textContent='Es legal, pero busca un mate más directo.';return}
+  hint=false;move(m);return
+ }
+ selected=game.get(s)?.color===game.turn()&&s!==selected?s:null;draw();return
+}
 if(lesson&&game.history().length)return
 if(lesson&&s!=missions[index][2]&&!ms.some(m=>m.to==missions[index][3])){$('tip').textContent=ms.length?'Esa jugada es legal. Busca otra que cumpla la misión.':'Inténtalo de nuevo. Puedes pedir una pista.';return}
 if(ms.length>1){$('prom').innerHTML='<h2>Promoción</h2>';for(let m of ms){let b=document.createElement('button');b.textContent=names[m.promotion];b.onclick=()=>{$('prom').close();move(m)};$('prom').append(b)}$('prom').showModal()}
@@ -260,7 +322,7 @@ $('view').onclick=()=>{overhead=!overhead;$('view').textContent=overhead?'Vista 
 $('flip').onclick=()=>{flipped=!flipped;camera();draw()}
 $('undo').onclick=()=>{serial++;game.undo();if(computer())game.undo();selected=null;draw();think()}
 $('newGame').onclick=()=>$('setup').showModal()
-$('start').onclick=()=>{if(busy)return;lesson=false;game.reset();ai=$('opponent').selectedIndex;human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
+$('start').onclick=()=>{if(busy)return;campaign=false;lesson=false;game.reset();ai=$('opponent').selectedIndex;human=$('side').selectedIndex?'b':'w';flipped=human=='b';selected=null;$('setup').close();camera();draw();think()}
 $('assets').onclick=()=>$('imports').showModal()
 const getKey=()=>$('faction').value+$('kind').value+$('form').value
 $('file').onchange=async e=>{let k=getKey(),f=e.target.files[0];if(!f)return;try{let data=await loader.parseAsync(await f.arrayBuffer(),'');if(new T.Box3().setFromObject(data.scene).isEmpty())throw Error();custom[k]=data;$('msg').textContent='Modelo cargado · '+f.name;draw()}catch{$('msg').textContent='No se pudo leer el modelo.'}e.target.value=''}
@@ -268,18 +330,47 @@ $('remove').onclick=()=>{delete custom[getKey()];draw();$('msg').textContent='Di
 function enter(i){
  serial++;index=i;lesson=true;hint=false;ai=2;human='w';flipped=false;selected=null;game.load(missions[i][1]);camera();draw()
 }
+function openMap(){
+ if(busy)return
+ const medals=trophies()
+ $('chapters').replaceChildren()
+ chapters.forEach(([realm,title],i)=>{
+  const b=document.createElement('button')
+  b.textContent=(medals[realm]?'✓ ':String(i+1)+'  ')+realm.toUpperCase()+' · '+title
+  b.onclick=()=>{
+   $('map').close();portal(false)
+   if(!lesson)parked={hist:game.history(),ai,human,flipped}
+   if(!campaign)parked.world=document.body.dataset.world
+   loadChapter(i)
+  }
+  $('chapters').append(b)
+ })
+ $('map').showModal()
+}
+function loadChapter(i){
+ serial++;worker?.terminate();worker=null
+ chapter=i;campaign=true;lesson=true;ai=2;human='w';flipped=false;selected=null;hint=false
+ game.load(chapters[i][2]);world(chapters[i][0],false);camera();draw()
+}
+$('journey').onclick=$('story').onclick=openMap
 function back(){
+ if(campaign){campaign=false;world(parked.world||'gaia')}
  serial++;lesson=false;game.reset();for(let m of parked.hist)game.move(m);ai=parked.ai;human=parked.human;flipped=parked.flipped;selected=null;camera();draw();think()
 }
 $('learn').onclick=()=>{if(busy)return;if(lesson)return back();parked={hist:game.history(),ai,human,flipped};enter(Math.max(0,missions.findIndex(m=>!completed()[m[1]])))}
 $('levels').onchange=()=>{if(lesson&&!busy)enter(Number($('levels').value))}
-$('prev').onclick=()=>{if(index&&!busy)enter(index-1)}
-$('assist').onclick=()=>{if(busy)return;if(game.history().length)return index===missions.length-1?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
+$('prev').onclick=()=>{if(busy)return;if(campaign)loadChapter(chapter);else if(index)enter(index-1)}
+$('assist').onclick=()=>{if(busy)return
+if(campaign){
+ if(game.isCheckmate())return chapter===4?back():loadChapter(chapter+1)
+ hint=!hint;selected=hint?chapters[chapter][3][game.history().length].slice(0,2):null;draw();return
+}
+if(game.history().length)return index===missions.length-1?back():enter(index+1);hint=!hint;selected=hint?missions[index][2]:null;draw()}
 $('info').textContent=flat?'2D':'3D · WebGL 2'
 $('mode').onchange=()=>{if(!busy)draw()}
 try{
  const saved=JSON.parse(localStorage.getItem('orbi.save'))
- if(saved&&[0,1,2].includes(saved.ai)&&['b','w'].includes(saved.human)){
+ if(saved&&[0,1,2,3].includes(saved.ai)&&['b','w'].includes(saved.human)){
   for(const move of saved.moves)game.move(move)
   ai=saved.ai;human=saved.human;flipped=!!saved.flipped;overhead=!!saved.overhead
   $('mode').selectedIndex=saved.mode
@@ -291,8 +382,8 @@ function portal(open){
  $('portal').hidden=!open
  document.body.classList.toggle('intro',open)
  document.querySelector('main').inert=open
- $('show').disabled=computer();$('train').textContent=lesson?'Volver a misión':'Academia';$('play').textContent=game.history().length?'Continuar partida　 →':'Entrar al tablero　 →'
- if(open){serial++;$('play').focus({preventScroll:true})}
+ $('story').hidden=lesson;$('show').disabled=computer();$('train').textContent=lesson?'Volver a misión':'Academia';$('play').textContent=game.history().length?'Continuar partida　 →':'Entrar al tablero　 →'
+ if(open){worker?.terminate();worker=null;serial++;$('play').focus({preventScroll:true})}
  else if(!lesson)think()
  camera()
 }
@@ -302,5 +393,5 @@ $('home').onkeydown=e=>{if(e.key==='Enter')$('home').click()}
 $('play').onclick=()=>portal(false)
 $('train').onclick=()=>{portal(false);if(!lesson)$('learn').click()}
 $('show').onclick=()=>{portal(false);if(!computer())$('demo').click()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('portal').hidden)portal(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('map').open&&!$('portal').hidden)portal(false)})
 draw();portal(true)
