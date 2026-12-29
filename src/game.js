@@ -1,3 +1,4 @@
+import {gesture} from './personality.js'
 import {director,timeline,techniques} from './director.js'
 import {installGallery} from './gallery.js'
 import {reviewUI} from './review.js'
@@ -286,7 +287,10 @@ if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
 impact.update(t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
 direct(cam,l,r,t)
-l.pose?.(t,true);r.pose?.(t,false)
+if(t<.76)l.pose?.(t,true)
+else l.pose?.(clamp((t-.76)/.16),true,'victory')
+if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
+r.pose?.(t,false)
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 awaken(t,l,r);power(t,l,r)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)

@@ -7,7 +7,7 @@ export const techniques={
 }
 // Normalized timeline. The apex of a strike is held briefly before recoil.
 export function timeline(u){
- const times=[[0,0],[.21,.25],[.49,.49],[.62,.55],[.84,.77],[1,1]]
+ const times=[[0,0],[.21,.25],[.49,.49],[.62,.55],[.78,.77],[.94,.91],[1,1]]
  for(let i=1;i<times.length;i++){
   const [a,b]=times[i-1],[c,d]=times[i]
   if(u<=c)return b+(u-a)*(d-b)/(c-a)
@@ -87,7 +87,7 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce){
  const key=new T.PointLight(tint,4,3);key.position.set(-1,1.7,.9);group.add(key)
  const shards=Array.from({length:28},(_,i)=>make(new T.OctahedronGeometry(.07),plasma(i%3?enemy:0xffffff,.84)))
  return (cam,l,r,t)=>{
-  const zoom=windowed(t,0,.22,.83,1),guard=windowed(t,.24,.39,.516,.563)
+  const zoom=windowed(t,0,.22,.895,1),guard=windowed(t,.24,.39,.516,.563)
   const recoil=smooth(t,.52,.68),scatter=smooth(t,.56,.81),strike=windowed(t,.39,.51,.54,.72)
   const pose=motion(kind,t)
   l.position.set(pose.x,pose.y,pose.z);l.rotation.set(pose.pitch,pose.yaw,pose.roll,'ZXY')
@@ -108,7 +108,7 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce){
   emblem.rotation.z=.18*Math.sin(t*5)
   const floorSize=windowed(t,.03,.2,.84,.985)
   for(const o of [floor,emblem,...rings])o.scale.setScalar(floorSize)
-  const victory=windowed(t,.66,.765,.8,.95)
+  const victory=windowed(t,.66,.765,.86,.97)
   const side=reduce?0:1.14*Math.sin(6*(t-.45))
   const radius=(4.83-.75*strike-.86*victory)*Math.max(1,1.18/cam.aspect)
   const offset=v(side*sign,(reduce?2.5:1.48+.64*Math.cos(t*8)+.43*strike),sign*radius)

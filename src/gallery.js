@@ -1,3 +1,4 @@
+import {character,gesture} from './personality.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {labels} from './rig.js'
@@ -52,13 +53,19 @@ export function installGallery({load,body,tips,names,flat,fx}){
   const seconds=(now-start)*.001
   if(spin&&drag===null)angle+=dt*.55
   const breath=reduced.matches?0:Math.sin(seconds*2)
-  if(playing&&seconds>2.25){playing=false;mode.value='idle'}
-  const t=Math.max(0,Math.min(1,seconds/2.25))
-  const action=mode.value==='attack'
-  const phase=action?t:(t<.68?t:.68*(1-t)/.32)
-  model.pose?.(playing?phase:.118+.023*breath,playing?action:true)
-  model.rotation.y=angle
-  model.position.y=.007+(playing&&action&&select.value==='wn'?.13*Math.sin(Math.PI*t):0)
+  const id=select.value
+  const duration=mode.value==='victory'?2.9:2.25
+  if(playing&&seconds>=duration){
+   playing=false;mode.value='idle'
+  }
+  const t=Math.max(0,Math.min(1,seconds/duration))
+  const action=mode.value
+  const phase=action==='hit'?(t<.68?t:.68*(1-t)/.32):t
+  const pose=character(id,t,action,reduced.matches?0:seconds)
+  model.pose?.(phase,action!=='hit',action==='attack'||action==='hit'?'duel':action,reduced.matches?0:seconds)
+  model.rotation.y=angle+(form==='g'&&action==='victory'&&id==='bq'?Math.PI*2*t*t*(3-2*t):0)
+  model.position.y=.007+(form==='g'?pose.lift:0)+(action==='attack'&&id==='wn'?.15*Math.sin(Math.PI*t):0)
+  lamp.intensity=5+(action==='victory'?4*Math.sin(Math.PI*t):0)
   ring.rotation.y=angle*.2+breath*.09
   renderer.render(scene,camera)
  }
@@ -66,7 +73,7 @@ export function installGallery({load,body,tips,names,flat,fx}){
   const id=select.value,token=++seq
   release()
   start=performance.now();playing=false;mode.value='idle';mode.disabled=true
-  el('heroTip').textContent=names[id[1]]+' · '+tips[id[1]]
+  el('heroTip').textContent=(form==='g'?gesture(id)+' · ':'')+names[id[1]]+' · '+tips[id[1]]
   el('factionTag').textContent=(id[0]==='w'?'ORBI':'THE BLACKOUT')+' / '+(form==='g'?'GUARDIÁN':'TÓTEM')
   el('swap').textContent=form==='g'?'Ver tótem':'Ver guardián'
   el('loading').textContent='Materializando…'
@@ -88,7 +95,7 @@ export function installGallery({load,body,tips,names,flat,fx}){
  select.onchange=choose
  el('swap').onclick=()=>{form=form==='g'?'t':'g';choose()}
  el('spin').onclick=()=>{spin=!spin;el('spin').textContent=spin?'Detener giro':'Girar 360°'}
- mode.onchange=()=>{playing=mode.value!=='idle';start=performance.now();if(playing)fx('warp')}
+ mode.onchange=()=>{playing=['attack','hit','victory'].includes(mode.value);start=performance.now();if(playing)fx('warp')}
  stage.onpointerdown=e=>{drag=e.clientX;stage.setPointerCapture(e.pointerId)}
  stage.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.013;drag=e.clientX}}
  stage.onpointerup=stage.onlostpointercapture=()=>{drag=null}

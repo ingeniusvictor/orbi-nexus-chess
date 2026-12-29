@@ -1,3 +1,4 @@
+import {character} from './personality.js'
 import * as T from 'three'
 export const labels={wn:'KINETRIX',wp:'SEED',wk:'GAIA',wb:'Alfil ORBI',wr:'Torre ORBI',bn:'Fracture Rider',bp:'Null Seed',bk:'Null GAIA',bb:'Alfil Null',br:'Torre Null',bq:'Null QUANTUM'}
 // Hip, neck, shoulder half-span, shoulder and elbow heights, depth and arm travel.
@@ -57,10 +58,14 @@ export function rig(obj,key){
  }
  skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
  src.parent.add(skin);src.removeFromParent()
- return (t,attack)=>{
+ return (t,attack,action='duel',seconds=0)=>{
+  const persona=character(id,t,action,seconds)
+  const combat=action==='duel'
+  if(!combat)t=action==='guard'?.32:action==='idle'?.118:0
   const ramp=(a,b)=>fade(t,(a+b)/2,(b-a)/2)
   let guard=ramp(.08,.26)-ramp(.4,.54),swing=ramp(.397,.52)-ramp(.57,.76)
-  const hit=attack?0:ramp(.51,.61),strike=attack?swing:0
+  guard*=persona.guard
+  const hit=attack?0:ramp(.51,.61)*persona.recoil,strike=attack?swing:0
   const brace=attack?guard:guard+swing
   bones[1].rotation.set(.12*guard+.18*strike-.36*hit,.24*strike-.25*guard+.19*hit,hit*.1)
   bones[2].rotation.set(-.12*guard-.17*strike-.16*hit,.12*guard-.14*strike,0)
@@ -68,9 +73,16 @@ export function rig(obj,key){
   bones[4].rotation.x=-travel*(.92*guard+.09*strike)
   bones[7].rotation.set(travel*(-.65*brace+.33*strike),0,travel*.21*brace)
   bones[8].rotation.x=-travel*.5*brace
+  const spine=bones[1].rotation,head=bones[2].rotation
+  spine.x+=persona.tilt;spine.y+=persona.turn;spine.z+=persona.bank
+  head.x+=persona.chin;head.y+=persona.head
+  bones[3].rotation.x-=persona.arm*travel
+  bones[4].rotation.x-=persona.arm*travel*.65
+  bones[7].rotation.x-=persona.shield*travel
   if(id==='wn'){
    bones[5].rotation.x=-.55*strike-.12*guard;bones[6].rotation.x=.28*strike+.2*guard
    bones[9].rotation.x=.28*strike;bones[10].rotation.x=.7*strike
   }
  }
 }
+

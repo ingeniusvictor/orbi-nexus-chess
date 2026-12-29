@@ -17,7 +17,7 @@ export function awakening(group,totems,side,energy,kind){
  const up=new T.Vector3(0,1,0)
  const ramp=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
  return (t,left,right)=>{
-  const rise=ramp(t,.12,.27),back=ramp(t,.77,.91)
+  const rise=ramp(t,.12,.27),back=ramp(t,.89,.975)
   for(let i=0;i<2;i++){
    const [pillar,ring]=gates[i],x=i?.86:-.94+.94*back
    const v=Math.sin(Math.PI*rise)+(i?0:Math.sin(Math.PI*back))

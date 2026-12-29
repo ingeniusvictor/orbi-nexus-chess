@@ -1,8 +1,13 @@
-# ORBI Nexus Chess · 0.11
+# ORBI Nexus Chess · 0.12
 
 [Entrar al juego](https://orbi-nexus-chess.vercel.app/)
 
 Juego educativo de ajedrez del universo ORBI. Las capturas representan el resultado de una jugada legal. La presentación de energía nunca altera las reglas.
+ 
+## Gestos de los guardianes · V0.12
+
+En la galería, selecciona Guardia o Victoria para comparar los movimientos de los once guardianes. Cada uno tiene su propio ritmo de respiración, reacción al impacto y gesto tras una captura. Las animaciones se calculan sobre el esqueleto en tiempo real.
+
 
 - **Partida** contra Explorador, Estratega, Maestro o una segunda persona en el mismo dispositivo. Maestro ejecuta una búsqueda local con poda alfa-beta, límite temporal y hasta cuatro medias jugadas de profundidad. El nombre no certifica un Elo.
 - **Campaña** con cinco posiciones independientes. GAIA, HYDRO y TERMO introducen mates en una. FOTON y QUANTUM requieren una secuencia de mate en dos con defensa forzada. Se permite elegir cualquier capítulo.
