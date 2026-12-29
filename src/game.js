@@ -1,8 +1,9 @@
+import {sequence,portrait,mateScene} from './sequence.js'
 import {ground} from './ground.js'
 import {radar,checkLines,defenses} from './radar.js'
 import {cast,elements} from './element.js'
 import {gesture} from './personality.js'
-import {director,timeline} from './director.js'
+import {director} from './director.js'
 import {installGallery} from './gallery.js'
 import {reviewUI} from './review.js'
 import {danger,explain} from './study.js'
@@ -250,7 +251,7 @@ $('rate').onclick=()=>{
  cinema.rate=cinema.rate===1?.5:1
  $('rate').textContent=cinema.rate===1?'1×':'0,5×'
 }
-function film(ms,slow,paint){
+function film(ms,slow,paint,portraits){
  const state=cinema={last:performance.now(),time:0,rate:slow?.5:1,paused:false}
  $('freeze').textContent='Pausa';$('rate').textContent=slow?'0,5×':'1×'
  return new Promise((resolve,reject)=>{
@@ -263,7 +264,7 @@ function film(ms,slow,paint){
      state.time+=dt*state.rate
      const u=Math.min(1,state.time/ms)
      $('progressFilm').style.transform='scaleX('+u+')'
-     paint(timeline(u));renderSoon()
+     paint(sequence(u,portraits));renderSoon()
      if(u>=1){resolve();return}
     }
     requestAnimationFrame(step)
@@ -300,7 +301,11 @@ let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
 let phase=0
-await film(!slow&&$('mode').selectedIndex===1?1200:5400,slow,t=>{
+const fast=!slow&&$('mode').selectedIndex===1
+const portraits=!fast&&!reducedDuel
+await film(fast?1200:portraits?7320:5400,slow,({t,index,u:shotTime})=>{
+const close=index!==undefined
+$('sceneTitle').textContent=close?(labels[index?b:a]||'QUANTUM')+' · '+(index?'Defensa':'Ataque'):title+' · '+target.toUpperCase()
 if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
 if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
 impact.update(t)
@@ -314,13 +319,19 @@ l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 awaken(t,l,r);power(t,l,r)
 leftContact(l,t,a[1],reducedDuel);rightContact(r,t,b[1],reducedDuel)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
+halo.visible=aura.visible=!close
+if(close){
+ const actor=index?r:l
+ portrait(cam,duel,actor,index,shotTime)
+ actor.scale.setScalar(1)
+}
 halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
 aura.scale.setScalar(u)
 bolt.position.set(.24,.89,0)
 bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*19)*.15)
 light.intensity=bolt.scale.x*13
 sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
-})
+},portraits)
 
 } catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
 cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose()
@@ -382,6 +393,17 @@ if(campaign&&game.turn()==='b'&&!game.isGameOver()){
  game.move(reply)
 }
 if(game.isCheckmate()){
+ if(!flat&&!skip&&$('mode').selectedIndex===0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  draw()
+  const lines=checkLines(game)
+  const finale=new T.Group()
+  scene.add(finale)
+  try{
+   const paint=mateScene(finale,lines,xyz)
+   $('tip').textContent='Jaque mate · '+lines.map(m=>m.from+' → '+m.to).join(' · ')
+   await animate(1850,paint)
+  }finally{clear(finale);scene.remove(finale)}
+ }
  victory(stage,'Jaque mate',campaign?chapters[chapter][0].toUpperCase()+' · Mundo liberado':(game.turn()==='w'?'THE BLACKOUT':'ORBI')+' · Victoria')
  fx('warp')
 }

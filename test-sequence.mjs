@@ -1,0 +1,40 @@
+import {Chess} from 'chess.js'
+import * as T from 'three'
+import assert from 'node:assert/strict'
+import {checkLines} from './src/radar.js'
+import {chapters} from './src/campaign.js'
+import {timeline} from './src/director.js'
+import {sequence,portrait,mateScene} from './src/sequence.js'
+const xyz=s=>new T.Vector3(s.charCodeAt(0)-100.5,0,4.5-Number(s[1]))
+const shots=new Set()
+let last=0
+for(let i=0;i<=7320;i++){
+ const u=i/7320,s=sequence(u,true)
+ assert.ok(s.t>=last&&s.t<=1)
+ last=s.t
+ if(s.index!==undefined)shots.add(s.index)
+ assert.ok(Math.abs(sequence(u,false).t-timeline(u))<1e-10)
+}
+assert.deepEqual([...shots],[0,1])
+for(const aspect of [.56,1,1.78])for(const index of shots){
+ const cam=new T.PerspectiveCamera(36,aspect,.05,100)
+ const group=new T.Group(),actor=new T.Group()
+ group.rotation.y=Math.PI;group.position.copy(xyz('b7'));group.add(actor)
+ actor.position.x=index?.86:-.94
+ portrait(cam,group,actor,index,.5)
+ cam.updateMatrixWorld()
+ const point=group.localToWorld(actor.position.clone().add(new T.Vector3(0,1.1,0))).project(cam)
+ assert.ok(Math.abs(point.x)<.35&&Math.abs(point.y)<.35)
+}
+for(const [world,,fen,moves] of chapters){
+ const game=new Chess(fen)
+ for(const m of moves)game.move(m)
+ assert.ok(game.isCheckmate())
+ const lines=checkLines(game),group=new T.Group()
+ const paint=mateScene(group,lines,xyz)
+ paint(.6)
+ assert.ok(group.children[3].position.distanceTo(xyz(lines[0].to))<.4)
+ paint(1)
+ assert.ok(group.children.every(m=>m.material.opacity===0&&m.owned))
+ console.log(world,lines.map(m=>m.from+' → '+m.to))
+}
