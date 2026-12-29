@@ -152,3 +152,12 @@ header b{font-size:14px}header button{font-size:12px;padding:6px}
  #portal h1{font-size:54px;margin:8px 0}
  #portal:not([hidden]){top:50%}
 }
+.intro #effects{display:none}
+#effects[aria-pressed=true]{color:#9afffa;border-color:#42efe888;background:#103245}
+#worlds button[aria-pressed=true]{color:var(--realm);border-color:var(--realm);background:#071529}
+[data-world=gaia]{--realm:#69ffbe}
+[data-world=termo]{--realm:#ffae58}
+[data-world=hydro]{--realm:#68efff}
+[data-world=foton]{--realm:#ffe082}
+[data-world=quantum]{--realm:#e3acff}
+@media(max-width:700px){body:not(.intro) header small{display:none}#effects{font-size:0}#effects:after{content:"✦";font-size:14px}}

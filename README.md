@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.20
+# ORBI Nexus Chess · 0.21
 
+En vista orbital, Ambiente (✦ en móvil) alterna la iluminación y los fenómenos de cada mundo. La preferencia se guarda localmente. Los efectos se ocultan en vista táctica y durante los duelos.
 La portada reúne a KINETRIX y Null QUANTUM. Ver duelo presenta ese enfrentamiento sin cambiar la partida guardada. El contador refleja los mundos liberados en este navegador.
 Las capturas cinematográficas presentan a ambos rivales con planos individuales. En jaque mate, la energía recorre la línea de ataque hasta el rey. Los modos Rápidas y Ajedrez puro conservan su duración.
 En la Arena, ambos guardianes proyectan sombras de contacto. Los caballos siguen un arco parabólico y generan una onda al aterrizar. KINETRIX flexiona las piernas al despegar y al caer.
