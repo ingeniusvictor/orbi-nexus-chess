@@ -1,3 +1,4 @@
+import {breakthrough,pilotTime,duration,beats} from './breakthrough.js'
 import {counter,dissolve} from './counter.js'
 import {record,summarize,showProfile} from './career.js'
 import {profile,preference,rivals as opponents} from './rivals.js'
@@ -136,11 +137,11 @@ function load(key){
 if(key.startsWith('wq'))return Promise.resolve(null)
 return models[key]??=loader.loadAsync('/models/'+key+'.glb').catch(()=>{$('info').textContent='Error GLB · '+key;return null})}
 const heights={p:.62,r:.81,n:.87,b:.92,q:1.04,k:1.15}
-function body(key,data){
+function body(key,data,pilot=false){
 let group=new T.Group(),c=key[0]=='w'?cyan:violet,ht=key[2]=='g'?1.6:heights[key[1]]
 if(data){
 let obj=clone(data.scene)
-if(key.endsWith('g')&&!custom[key])group.pose=rig(obj,key)
+if(key.endsWith('g')&&!custom[key])group.pose=rig(obj,key,pilot)
 let bounds=new T.Box3().setFromObject(obj,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=Math.min(ht/size.y,(key[2]=='g'?2:.85)/Math.max(size.x,size.z))
 obj.scale.multiplyScalar(scale);obj.position.add(new T.Vector3(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale));obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(!custom[key])finish(m,key[0])}})
 group.add(obj)
@@ -256,7 +257,7 @@ if(campaign){
 }else{$('prev').textContent='‹';$('prev').setAttribute('aria-label','Anterior')}
 }
 function animate(ms,fn){return new Promise(resolve=>{let start=performance.now();function step(now){let u=skip?1:Math.max(0,Math.min(1,(now-start)/ms));fn(u);renderSoon();if(u>=1)resolve();else requestAnimationFrame(step)}requestAnimationFrame(step)})}
-function lock(v){busy=v;for(let id of ['mentor','suggest','inspect','journey','levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　Ver duelo de muestra';skip=false}
+function lock(v){busy=v;for(let id of ['mentor','suggest','inspect','journey','levels','lab','view','assets','newGame','flip','undo','learn'])$(id).disabled=v;$('demo').textContent=v?'Omitir  ›':'▷　KINETRIX vs Null Seed';skip=false}
 let cinema=null
 const orbitControl=$('orbitControl')
 function aimPaused(){
@@ -290,7 +291,7 @@ $('rate').onclick=()=>{
  cinema.rate=cinema.rate===1?.5:1
  $('rate').textContent=cinema.rate===1?'1×':'0,5×'
 }
-function film(ms,slow,paint,portraits){
+function film(ms,slow,paint,portraits,pilot){
  const state=cinema={last:performance.now(),time:0,rate:slow?.5:1,paused:false}
  $('freeze').textContent='Pausa';$('rate').textContent=slow?'0,5×':'1×'
  return new Promise((resolve,reject)=>{
@@ -303,7 +304,7 @@ function film(ms,slow,paint,portraits){
      state.time+=dt*state.rate
      const u=Math.min(1,state.time/ms)
      $('progressFilm').style.transform='scaleX('+u+')'
-     paint(sequence(u,portraits));renderSoon()
+     paint(pilot?pilotTime(u):sequence(u,portraits));renderSoon()
      if(u>=1){resolve();return}
     }
     requestAnimationFrame(step)
@@ -318,7 +319,11 @@ try{
 $('tip').textContent='Materializando guardianes…'
 
 let keys=[a+'g',b+'g'],data=await Promise.all(keys.map(k=>custom[k]||load(k)));if(skip)return
-let [l,r]=keys.map((k,i)=>body(k,data[i])),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target)
+const reducedDuel=matchMedia('(prefers-reduced-motion: reduce)').matches
+const fast=!slow&&$('mode').selectedIndex===1
+const portraits=!fast&&!reducedDuel
+const special=portraits&&a==='wn'&&b==='bp'&&keys.every((key,i)=>!custom[key]&&data[i])
+let [l,r]=keys.map((k,i)=>body(k,data[i],special)),sign=flipped?-1:1,base=cam.position.clone(),focus=xyz(target)
 duel.position.copy(focus);duel.rotation.y=flipped?Math.PI:0;duel.add(l,r);l.rotation.y=Math.PI/2-.33;r.rotation.y=-Math.PI/2+.36
 scene.children.forEach(o=>{if(o.isSprite)o.visible=false});pieces.visible=false;marks.visible=false
 const [title,energy,,height]=elements[a],ribbons=cast(duel,a)
@@ -326,7 +331,6 @@ const stones=await Promise.all([a,b].map(async id=>body(id+'t',custom[id+'t']||a
 const awaken=awakening(duel,stones,a[0],energy,a[1])
 const power=signature(duel,a[1],energy)
 impact=burst(duel,energy)
-const reducedDuel=matchMedia("(prefers-reduced-motion: reduce)").matches
 const leftContact=ground(duel,energy),rightContact=ground(duel,b[0]==='w'?cyan:violet,true)
 const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,reducedDuel,b[1])
 $('sceneTitle').textContent=title+' · '+target.toUpperCase()
@@ -340,32 +344,36 @@ let sparks=Array.from({length:38},(_,i)=>mesh(new T.OctahedronGeometry(.038),i%2
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 $('tip').textContent=(labels[a]||'QUANTUM')+'   ×   '+(labels[b]||'QUANTUM')
 let phase=0
-const fast=!slow&&$('mode').selectedIndex===1
-const portraits=!fast&&!reducedDuel
-const exchange=portraits?counter(duel,a[1],b[1],energy,b[0]==='w'?cyan:violet):null
+const pilot=special?breakthrough(duel,l,r):null
+const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,b[0]==='w'?cyan:violet):null
 if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy)
 let parried=false
-await film(fast?1200:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime})=>{
+await film(pilot?duration:fast?1200:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s})=>{
+const inClash=s!==undefined
+const sceneTime=inClash?.275:t
 const close=index!==undefined
 $('sceneTitle').textContent=close?(labels[index?b:a]||'QUANTUM')+' · '+(index?'Defensa':'Ataque'):title+' · '+target.toUpperCase()
 if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
-if(!skip&&phase===1&&t>.51){fx('impact',.32);phase++}
-impact.update(t)
+if(!skip&&phase===1&&!pilot&&t>.51){fx('impact',.32);phase++}
+impact.update(pilot?0:t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
-direct(cam,l,r,t,height);ribbons(t,l,r)
+direct(cam,l,r,sceneTime,height);ribbons(sceneTime,l,r)
 if(t<.76)l.pose?.(t,true,'duel',0,reducedDuel?null:b[1])
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1])
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
-breakup?.paint(t)
-awaken(t,l,r);power(t,l,r)
+breakup?.paint(inClash?.56+.215*beats(s).fade:t)
+awaken(sceneTime,l,r);power(sceneTime,l,r)
+pilot?.(s,cam)
+if(inClash)$('sceneTitle').textContent='Ruptura de inercia · '+target.toUpperCase()
 exchange?.(counterTime,l,r,cam)
 if(counterTime!==undefined){
  $('sceneTitle').textContent=counterTime<.445?'Contraataque':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
  if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}
 }
-leftContact(l,t,a[1],reducedDuel);rightContact(r,t,b[1],reducedDuel)
+leftContact(l,inClash?.516+(s-4.36)*.28:t,a[1],reducedDuel)
+rightContact(r,inClash?.522+(s-3.72)*.28:t,b[1],reducedDuel)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.visible=aura.visible=!portraits&&!close
 if(close){
@@ -373,13 +381,13 @@ if(close){
  portrait(cam,duel,actor,index,shotTime)
  actor.scale.setScalar(1)
 }
-halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
+halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=!pilot&&hit>0&&hit<1
 aura.scale.setScalar(u)
 bolt.position.set(.24,.89,0)
-bolt.scale.setScalar(Math.max(0,1-Math.abs(t-.52)*19)*.15)
+bolt.scale.setScalar(pilot?0:Math.max(0,1-Math.abs(t-.52)*19)*.15)
 light.intensity=bolt.scale.x*13
-sparks.forEach((p,i)=>{p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
-},portraits)
+sparks.forEach((p,i)=>{p.visible=!pilot;p.position.set(.44+hit*Math.sin(i*23)*1.55,1+hit*Math.cos(i)*1.4,hit*Math.sin(i)*1.3);p.scale.setScalar(hit>0?1-hit:0)})
+},portraits,pilot)
 
 } catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
 cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose();breakup?.dispose()

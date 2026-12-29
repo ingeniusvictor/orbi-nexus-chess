@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.25
+# ORBI Nexus Chess · 0.26
 
+En Capturas → Cinemáticas, selecciona KINETRIX vs Null Seed para ver Ruptura de inercia. La secuencia de 9,7 s usa los dos modelos integrados, articulaciones de pies y manos, cinemática inversa y apoyo de las plantas. La Arena permite verla a media velocidad. El orden inverso y los modelos personalizados usan el combate general.
 En las capturas cinematográficas el defensor responde antes del remate. Los caballos saltan, alfiles y reinas se apartan y el resto bloquea. La derrota de un guardián GLB integrado se representa con una disolución. Los modos rápidos y el movimiento reducido omiten este intercambio.
 Mi perfil muestra XP, rangos y emblemas locales. Se reconocen misiones y sellos previos. Las estadísticas de guardianes comienzan con la versión 0.24 y solo se registra el primer resultado de cada partida.
 Desafiar a un guardián abre cinco perfiles locales. Cada nivel aumenta la profundidad máxima de búsqueda y el presupuesto de tiempo. La profundidad alcanzada depende del dispositivo. Los niveles no equivalen a puntuaciones Elo.

@@ -13,11 +13,13 @@ const profiles={
 }
 const fade=(v,m,r)=>{let t=T.MathUtils.clamp(.5+(v-m)/(2*r),0,1);return t*t*(3-2*t)}
 const cache=new Map()
-export function rig(obj,key){
+export function rig(obj,key,pilot=false){
  const id=key.slice(0,2),src=obj.getObjectByProperty('isMesh',true)
  if(!profiles[id]||!src||src.isSkinnedMesh)return null
  const [hip,neck,sx,sy,ey,z,travel]=profiles[id]
- let geo=cache.get(id)
+ const articulated=pilot&&(id==='wn'||id==='bp')
+ const cacheKey=articulated?id+'-fight':id
+ let geo=cache.get(cacheKey)
  if(!geo){
   geo=src.geometry.clone()
   if(id==='wn'){geo.rotateY(Math.PI/2);geo.translate(0,0,-.215)}
@@ -31,19 +33,34 @@ export function rig(obj,key){
    if(id[1]==='k'||(x<0&&['wb','bb','bn'].includes(id))||id==='br')arm=0
    if(id[1]==='k'&&(u>.08||y>.82))head=0
    let elbow=id[1]==='p'&&x>0?0:1-fade(y,ey,.055)
-   let w=Array(11).fill(0)
+   const seed=articulated&&id==='bp'
+   if(seed){
+    // Exclude the left gauntlet and the rim of the right shield from the thighs.
+    const plate=x>.17&&d>.085&&y>.195&&y<.68
+    if(plate){arm=1;elbow=0;head=0}
+    else arm*=fade(u,.203,.034)
+   }
+   let w=Array(articulated?15:11).fill(0)
    w[a]=arm*(1-elbow);w[a+1]=arm*elbow;w[2]=(1-arm)*head
    let rem=(1-arm)*(1-head),legs=id==='wn'?(1-fade(y,hip,.07))*fade(u,.024,.03):0
-   let knee=fade(y,.26,.045)
+   if(seed)legs=(1-fade(y,.345,.049))*fade(u,.029,.023)
+   let knee=fade(y,seed?.193:.26,.045)
    w[a+2]=rem*legs*knee;w[a+3]=rem*legs*(1-knee)
    w[1]=rem*(1-legs)*fade(y,hip+.055,.09);w[0]=rem*(1-legs)-w[1]
+   if(articulated){
+    const foot=a===3?11:12,hand=a===3?13:14
+    w[foot]=w[a+3]*(1-fade(y,seed?.082:.078,.027))
+    w[a+3]-=w[foot]
+    w[hand]=w[a+1]*(1-fade(y,seed?.327:.483,.024))
+    w[a+1]-=w[hand]
+   }
    const top=w.map((_,j)=>j).sort((a,b)=>w[b]-w[a]).slice(0,4)
    let sum=top.reduce((s,j)=>s+w[j],0)
    ids.push(...top);weights.push(...top.map(j=>Math.max(0,w[j])/sum))
   }
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4))
   geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
-  cache.set(id,geo)
+  cache.set(cacheKey,geo)
  }
  const skin=new T.SkinnedMesh(geo,src.material),bones=[],positions=[]
  function bone(name,parent,x,y,d){
@@ -56,7 +73,17 @@ export function rig(obj,key){
  for(const s of [-1,1]){
   let side=s<0?'R':'L',b=bones.length
   bone(side+'Arm',1,s*sx,sy,z);bone(side+'Elbow',b,s*(sx+.062),ey,z)
-  bone(side+'Thigh',0,s*.09,hip,z);bone(side+'Shin',b+2,s*.14,.26,z)
+  if(articulated&&id==='bp'){
+   bone(side+'Thigh',0,s*.106,.35,s<0?-.116:.018)
+   bone(side+'Shin',b+2,s*.139,.19,s<0?-.12:.025)
+  }else{
+   bone(side+'Thigh',0,s*.09,hip,z);bone(side+'Shin',b+2,s*.14,.26,z)
+  }
+ }
+ if(articulated){
+  const seed=id==='bp'
+  for(const s of [-1,1])bone(s<0?'RFoot':'LFoot',s<0?6:10,s*(seed?.146:.215),.078,seed?(s<0?-.195:.018):-.018)
+  for(const s of [-1,1])bone(s<0?'RHand':'LHand',s<0?4:8,s*(seed?.284:.24),seed?.327:.48,seed?(s<0?-.177:.14):.105)
  }
  skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
  src.parent.add(skin);src.removeFromParent()
