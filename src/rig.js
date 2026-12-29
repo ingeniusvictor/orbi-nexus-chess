@@ -1,3 +1,4 @@
+import {compression} from './ground.js'
 import {exchange} from './choreography.js'
 import {character} from './personality.js'
 import * as T from 'three'
@@ -95,6 +96,10 @@ export function rig(obj,key){
   bones[9].rotation.x=.19*kick+.12*stagger
   bones[10].rotation.x=.33*kick
   if(id==='wn'){
+   const bend=beat&&attack?compression(t):0
+   spine.x+=.17*bend;head.x-=.13*bend
+   bones[5].rotation.x-=.24*bend;bones[6].rotation.x+=.46*bend
+   bones[9].rotation.x-=.21*bend;bones[10].rotation.x+=.4*bend
    bones[5].rotation.x-=.55*strike+.12*guard
    bones[6].rotation.x+=.28*strike+.2*guard
    bones[9].rotation.x+=.28*strike;bones[10].rotation.x+=.7*strike

@@ -1,3 +1,4 @@
+import {flight,compression} from './ground.js'
 import {footwork} from './choreography.js'
 import {barrier,reaction} from './barrier.js'
 import * as T from 'three'
@@ -18,13 +19,13 @@ export function timeline(u){
 }
 export function motion(kind,t){
  const wind=windowed(t,.25,.38,.38,.49),dash=windowed(t,.38,.516,.56,.765)
- const leap=windowed(t,.36,.447,.447,.52),release=windowed(t,.26,.48,.54,.73)
+ const leap=flight(t),release=windowed(t,.26,.48,.54,.73)
  const swing=Math.sin(Math.PI*dash)
  const pose={x:-.94,y:.03,z:0,yaw:1.21,pitch:0,roll:0}
  switch(kind){
  case 'n':
-  pose.x+=-.15*wind+.53*dash;pose.y+=.63*leap+.08*swing
-  pose.z+=.22*leap;pose.yaw+=.58*leap;pose.roll+=.22*wind-.37*leap;break
+  pose.x+=-.15*wind+.53*dash;pose.y+=.68*leap
+  pose.z+=.22*leap;pose.yaw+=.58*leap;pose.roll+=.22*wind-.37*leap-.12*compression(t);break
  case 'p':
   pose.x+=.56*dash-.16*wind;pose.y+=.065*swing
   pose.roll=.13*wind-.15*dash;pose.yaw+=.57*dash;break
@@ -75,7 +76,7 @@ export function director(group,kind,tint,enemy,base,focus,sign,top,reduce,defend
  const plasma=(color,opacity)=>new T.MeshBasicMaterial({color,transparent:true,opacity,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending})
  const absorb=barrier(make,plasma,enemy,tint,reduce)
  const floor=make(new T.CylinderGeometry(1.93,1.97,.08,80),new T.MeshStandardMaterial({color:0x071023,metalness:.18,roughness:.78,envMapIntensity:.28}))
- floor.position.y=-.028
+ floor.receiveShadow=true;floor.position.y=-.028
  const emblem=make(new T.PlaneGeometry(3.64,3.64),new T.MeshBasicMaterial({map:sigil(tint),transparent:true,opacity:.67,depthWrite:false}))
  emblem.rotation.x=-Math.PI/2;emblem.position.y=.018
  const rings=Array.from({length:3},(_,i)=>{

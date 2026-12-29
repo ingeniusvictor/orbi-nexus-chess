@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.17
+# ORBI Nexus Chess · 0.18
 
+En la Arena, ambos guardianes proyectan sombras de contacto. Los caballos siguen un arco parabólico y generan una onda al aterrizar. KINETRIX flexiona las piernas al despegar y al caer.
 En los duelos, los guardianes amagan y responden antes del impacto. Prueba KINETRIX contra el Alfil Null en cámara lenta. La opción de movimiento reducido desactiva la nueva secuencia.
 En la Arena, el escudo se deforma y se fragmenta desde el impacto. La pieza defensora determina el retroceso. Con movimiento reducido el escudo se desvanece sin proyectar fragmentos.
 En vista orbital, cuatro reactores cambian de energía con el mundo y el turno. Las capturas intensifican el pulso y el jaque activa el rojo. La vista táctica oculta los reactores.

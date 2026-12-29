@@ -1,3 +1,4 @@
+import {ground} from './ground.js'
 import {radar,checkLines,defenses} from './radar.js'
 import {cast,elements} from './element.js'
 import {gesture} from './personality.js'
@@ -286,6 +287,7 @@ const awaken=awakening(duel,stones,a[0],energy,a[1])
 const power=signature(duel,a[1],energy)
 impact=burst(duel,energy)
 const reducedDuel=matchMedia("(prefers-reduced-motion: reduce)").matches
+const leftContact=ground(duel,energy),rightContact=ground(duel,b[0]==='w'?cyan:violet,true)
 const direct=director(duel,a[1],energy,b[0]==='w'?cyan:violet,base,focus,sign,overhead,reducedDuel,b[1])
 $('sceneTitle').textContent=title+' · '+target.toUpperCase()
 $('film').hidden=false;stage.classList.add('cinematic')
@@ -310,6 +312,7 @@ if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1])
 l.scale.setScalar(u);r.scale.setScalar(u*(1-smooth((t-.59)*6)))
 awaken(t,l,r);power(t,l,r)
+leftContact(l,t,a[1],reducedDuel);rightContact(r,t,b[1],reducedDuel)
 l.mixer?.setTime(t*3);r.mixer?.setTime(t*3)
 halo.position.x=l.position.x;halo.rotation.set(t*6,t*4,0);halo.scale.setScalar(u*(1-hit));wave.scale.setScalar(hit*3.6);wave.visible=hit>0&&hit<1
 aura.scale.setScalar(u)
