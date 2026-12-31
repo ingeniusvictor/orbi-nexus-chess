@@ -93,19 +93,19 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
 
 // Clone only materials for the defeated guardian. World-space fragments
 // retain their animated pose while the luminous front passes through them.
-export function dissolve(actor,color,core=color){
+export function dissolve(actor,color,core=color,role='p'){
  const fracture={value:0},plasma={value:new T.Color(core)}
  const materials=[],front={value:-2},tint={value:new T.Color(color)}
  actor.traverse(m=>{
   if(!m.isMesh||!m.material?.isMeshStandardMaterial)return
   const mat=m.material=m.material.clone()
   materials.push(mat)
-  mat.customProgramCacheKey=()=> 'orbi-breakup-v2'
+  mat.customProgramCacheKey=()=> 'orbi-breakup-v3'
   mat.onBeforeCompile=s=>{
-   s.uniforms.fracture=fracture;s.uniforms.plasmaTint=plasma
+   s.uniforms.breakType={value:"pnbrkq".indexOf(role)};s.uniforms.fracture=fracture;s.uniforms.plasmaTint=plasma
    s.uniforms.cutHeight=front;s.uniforms.cutTint=tint
    s.vertexShader='varying vec3 shellPoint;varying vec3 arenaPoint;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nshellPoint=position;arenaPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
-   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform int breakType;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     // Bind the fissures to rest coordinates so they bend with the armour.
     if(fracture>0.){
      vec2 delta=vec2(shellPoint.x+.38*shellPoint.z,shellPoint.y-.57);
@@ -115,6 +115,12 @@ export function dissolve(actor,color,core=color){
      float seam=abs(sin(4.*angle+bend))*max(radius,.033);
      float split=abs(sin(7.*angle-bend+radius*9.))*max(radius,.033);
      float path=min(seam,split+.003);
+     // The fracture follows the strike in bind space, including during recoil.
+     if(breakType==1)path=min(path*1.55,abs(delta.x+.17*delta.y+.015*bend));
+     if(breakType==2)path=min(path*2.,abs(delta.y-.68*delta.x+.005*bend));
+     if(breakType==3)path=min(path,abs(delta.y+.09+.022*bend));
+     if(breakType==4)path=min(path,abs(abs(delta.x)-.22*radius-.024*bend));
+     if(breakType==5)path=min(path*1.7,abs(radius-.18-.024*sin(3.*angle+radius*26.)));
      float reach=1.-smoothstep(fracture*.53,fracture*.53+.05,radius);
      float glow=1.-smoothstep(.001,.015,path);
      outgoingLight=mix(outgoingLight,plasmaTint*2.6+vec3(.25),reach*glow);

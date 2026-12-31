@@ -1,3 +1,4 @@
+import {finisher,titles} from './src/finisher.js'
 import {grip,holds} from './src/grip.js'
 import {clash,clashTime,clashDuration} from "./src/clash.js"
 const fighters={}
@@ -106,6 +107,20 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
     assert.ok(gap<.00001)
     assert.equal(index,Number((s===1.48)!==reverse))
    }
+  }
+  left.actor.userData.height=stature[a[1]]
+  right.actor.userData.height=stature[b[1]]
+  const finish=finisher(left.actor,right.actor,a)
+  for(const t of [.37,.455,.518,.543,.559,.621,.67]){
+   for(const [i,f] of [left,right].entries()){
+    f.actor.position.set(i?.85:-.94,.03,0)
+    f.actor.rotation.set(0,i?-1.23:1.21,0,'ZXY')
+    f.pose(t,!i,'duel',0,i?a[1]:b[1])
+   }
+   const title=finish(t)
+   if(t===.518)assert.equal(title,titles[a])
+   group.updateMatrixWorld(true)
+   group.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)))
   }
   const hold=grip(group,left.actor,right.actor,a,b[1])
   assert.equal(!!hold,!!holds[a[1]])

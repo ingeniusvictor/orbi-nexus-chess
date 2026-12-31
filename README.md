@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.34
+# ORBI Nexus Chess · 0.35
 
+Los remates generales combinan seis movimientos por tipo de pieza con fracturas direccionales y respuesta corporal según la altura del defensor.
 Cada pieza tiene una entrada al choque propia. En duelos entre guardianes articulados, reyes, torres y Null QUANTUM pueden sujetar al defensor antes de la caída.
 Las cinemáticas generales entre dos guardianes articulados incluyen una finta, un choque contra escudo proyectado y una réplica. La iniciativa alterna al repetir el cruce.
 En las cinemáticas generales, los guardianes articulados aterrizan según el peso de la pieza antes de desintegrarse.

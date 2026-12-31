@@ -1,3 +1,4 @@
+import {finisher} from './finisher.js'
 import {grip,holds} from './grip.js'
 import {clash,clashTime,clashDuration} from './clash.js'
 import {knockdown,fallClock} from './fall.js'
@@ -309,7 +310,7 @@ function film(ms,slow,paint,portraits,pilot,fall){
      state.time+=Math.min(dt,50)*state.rate
      const u=Math.min(1,state.time/ms)
      $('progressFilm').style.transform='scaleX('+u+')'
-     paint(ms===clashDuration?clashTime(u):pilot?pilotTime(u):sequence(fall?fallClock(u):u,portraits))
+     paint(ms===clashDuration?clashTime(u):pilot?pilotTime(u):sequence(fall?fallClock(u):u,portraits),u*ms)
      // Draw this pose now. A second RAF was displaying the previous pose.
      if(frame){cancelAnimationFrame(frame);frame=0}
      if(!flat){
@@ -361,19 +362,20 @@ const pilot=special?breakthrough(duel,l,r):null
 const pivot=pivots.has(a+b)
 if(portraits&&!pilot){if(pivot)pivots.delete(a+b);else pivots.add(a+b)}
 const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,pivot):null
-if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1])
+if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1],pilot?'n':a[1])
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
 const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]]):null
 const bind=melee?grip(duel,l,r,a,b[1]):null
+const finishMove=melee?finisher(l,r,a):null
 let landed=false,parried=false
-await film(pilot?duration:fast?1200:melee?clashDuration:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s,clash:beat})=>{
+await film(pilot?duration:fast?1200:melee?clashDuration:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s,clash:beat},elapsedMs)=>{
 const inClash=s!==undefined
 const sceneTime=inClash?.275:t
 const close=index!==undefined
 $('sceneTitle').textContent=close?(labels[index?b:a]||'QUANTUM')+' · '+(index?'Defensa':'Ataque'):title+' · '+target.toUpperCase()
 if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
-if(!skip&&phase===1&&!pilot&&t>.51){fx('impact',.32);phase++}
+if(!skip&&phase===1&&!pilot&&t>=.518){fx('impact',.32);phase++}
 impact.update(pilot?0:t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
 direct(cam,l,r,sceneTime,height)
@@ -383,10 +385,12 @@ if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1],!!exchange)
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
 if(bind?.(sceneTime)>.15)$('sceneTitle').textContent=holds[a[1]]
+const moveTitle=finishMove?.(sceneTime)
+if(moveTitle)$('sceneTitle').textContent=moveTitle
 ribbons(sceneTime,l,r)
 const landing=fall?.(t,cam)
 if(landing&&landing.elapsed>=0&&!landed){landed=true;fx('impact',.34)}
-const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):t<.55?(t-.518)*11.7:.3744+(t-.55)*3.93
+const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):(elapsedMs-6573.6-(melee?clashDuration-9600:0))/1000
 breakup?.paint(inClash?.56+.215*beats(s).fade:(landing?.fade??t),damageAge)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
