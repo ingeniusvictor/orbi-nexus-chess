@@ -1,3 +1,4 @@
+import {grip,holds} from './grip.js'
 import {clash,clashTime,clashDuration} from './clash.js'
 import {knockdown,fallClock} from './fall.js'
 import {rupture} from './rupture.js'
@@ -363,7 +364,8 @@ const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,
 if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1])
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
-const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot):null
+const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]]):null
+const bind=melee?grip(duel,l,r,a,b[1]):null
 let landed=false,parried=false
 await film(pilot?duration:fast?1200:melee?clashDuration:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s,clash:beat})=>{
 const inClash=s!==undefined
@@ -374,12 +376,14 @@ if(!skip&&phase===0&&t>.09){fx('warp',-.35);phase++}
 if(!skip&&phase===1&&!pilot&&t>.51){fx('impact',.32);phase++}
 impact.update(pilot?0:t)
 let u=smooth(t*4)*smooth((1-t)*6),hit=clamp((t-.52)*4),rush=smooth((t-.37)*7)-smooth((t-.55)*5)
-direct(cam,l,r,sceneTime,height);ribbons(sceneTime,l,r)
+direct(cam,l,r,sceneTime,height)
 if(t<.76)l.pose?.(t,true,'duel',0,reducedDuel?null:b[1])
 else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1],!!exchange)
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
+if(bind?.(sceneTime)>.15)$('sceneTitle').textContent=holds[a[1]]
+ribbons(sceneTime,l,r)
 const landing=fall?.(t,cam)
 if(landing&&landing.elapsed>=0&&!landed){landed=true;fx('impact',.34)}
 const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):t<.55?(t-.518)*11.7:.3744+(t-.55)*3.93

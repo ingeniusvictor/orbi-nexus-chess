@@ -1,3 +1,4 @@
+import {grip,holds} from './src/grip.js'
 import {clash,clashTime,clashDuration} from "./src/clash.js"
 const fighters={}
 import {knockdown,fallClock} from './src/fall.js'
@@ -92,7 +93,7 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
   const group=new T.Group(),cam=new T.PerspectiveCamera()
   group.rotation.y=reverse?Math.PI:0
   group.add(left.actor,right.actor)
-  const play=clash(group,left.actor,right.actor,[0x33ffaa,0xff44ff],reverse)
+  const play=clash(group,left.actor,right.actor,[0x33ffaa,0xff44ff],reverse,[a[1],b[1]])
   for(const s of [0,.25,.71,1.075,1.48,1.8,2.3]){
    for(const [i,f] of [left,right].entries()){
     f.actor.position.set(i?.85:-.94,.03,0)
@@ -104,6 +105,22 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
    if(s===.71||s===1.48){
     assert.ok(gap<.00001)
     assert.equal(index,Number((s===1.48)!==reverse))
+   }
+  }
+  const hold=grip(group,left.actor,right.actor,a,b[1])
+  assert.equal(!!hold,!!holds[a[1]])
+  if(hold){
+   const size=right.actor.scale.clone()
+   for(const t of [.33,.38,.425,.484,.52,.557]){
+    left.pose(t,true,'duel',0,b[1]);right.pose(t,false,'duel',0,a[1])
+    right.actor.position.set(.84,.03,0);right.actor.rotation.set(0,-1.23,0)
+    const strength=hold(t)
+    const links=group.children.at(-1)
+    assert.equal(links.visible,t>.36&&t<.556)
+    assert.ok(links.instanceMatrix.array.every(Number.isFinite))
+    assert.ok(right.actor.scale.equals(size))
+    if(t===.484)assert.ok(strength===1&&right.actor.position.y>.12)
+    if(t===.557)assert.equal(right.actor.position.y,.03)
    }
   }
   pairs++

@@ -12,7 +12,7 @@ export function clashTime(u){
  if(local>=0&&local<=2300)frame.clash=local/1000
  return frame
 }
-export function clash(group,left,right,colors,reverse){
+export function clash(group,left,right,colors,reverse,roles=[]){
  const actors=[left,right]
  const rigs=actors.map(o=>o.getObjectByProperty('isSkinnedMesh',true).skeleton.bones)
  const feet=actors.map(o=>groundFeet(o,group))
@@ -58,7 +58,39 @@ export function clash(group,left,right,colors,reverse){
    bones[6].rotation.x+=.63*step+.39*hit
    bones[9].rotation.x-=.35*stun
    bones[10].rotation.x+=.67*stun
+   // Each fighter initiates from a different stance, then returns to guard.
+   const drive=hit*(1-stun)
+   let lift=0
+   switch(roles[i]){
+    case 'n':
+     lift=.29*drive
+     bones[5].rotation.x-=.82*drive;bones[6].rotation.x+=1.04*drive
+     bones[10].rotation.x+=.71*drive;actor.rotation.y+=dir*.35*drive
+     break
+    case 'p':
+     bones[7].rotation.x-=.69*drive;actor.rotation.z-=dir*.14*drive
+     actor.position.x+=dir*.073*drive
+     break
+    case 'b':
+     actor.position.z-=.36*drive;actor.rotation.y-=dir*.62*drive
+     bones[1].rotation.z+=.32*drive
+     break
+    case 'q':
+     lift=.19*drive;actor.position.z+=.34*drive
+     actor.rotation.y+=dir*.79*drive
+     break
+    case 'r':
+     bones[7].rotation.x-=.91*drive;bones[8].rotation.x-=.34*drive
+     bones[1].rotation.x+=.23*drive
+     break
+    case 'k':
+     bones[1].rotation.y-=.44*drive
+     actor.rotation.z+=dir*.09*drive
+     actor.position.x-=dir*.085*stun
+     break
+   }
    feet[i](mix)
+   actor.position.y+=lift
   }
   const arm=rigs[index],def=rigs[1-index],dir=index?-1:1
   const target=def[7].localToWorld(V(0,-.07,.26))
