@@ -1,3 +1,4 @@
+import {clash,clashTime,clashDuration} from './clash.js'
 import {knockdown,fallClock} from './fall.js'
 import {rupture} from './rupture.js'
 import {stature} from './stature.js'
@@ -307,7 +308,7 @@ function film(ms,slow,paint,portraits,pilot,fall){
      state.time+=Math.min(dt,50)*state.rate
      const u=Math.min(1,state.time/ms)
      $('progressFilm').style.transform='scaleX('+u+')'
-     paint(pilot?pilotTime(u):sequence(fall?fallClock(u):u,portraits))
+     paint(ms===clashDuration?clashTime(u):pilot?pilotTime(u):sequence(fall?fallClock(u):u,portraits))
      // Draw this pose now. A second RAF was displaying the previous pose.
      if(frame){cancelAnimationFrame(frame);frame=0}
      if(!flat){
@@ -362,8 +363,9 @@ const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,
 if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1])
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
+const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot):null
 let landed=false,parried=false
-await film(pilot?duration:fast?1200:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s})=>{
+await film(pilot?duration:fast?1200:melee?clashDuration:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s,clash:beat})=>{
 const inClash=s!==undefined
 const sceneTime=inClash?.275:t
 const close=index!==undefined
@@ -387,6 +389,8 @@ pilot?.(s,cam)
 debris?.(damageAge)
 if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
 exchange?.(counterTime,l,r,cam,landing?.fade??t)
+melee?.(beat,cam)
+if(beat!==undefined)$('sceneTitle').textContent=beat<.43?'Finta':beat<1.075?'Choque de guardias':'Réplica'
 if(counterTime!==undefined){
  $('sceneTitle').textContent=counterTime<.445?elements[b][0]:pivot?'Esquiva en giro':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
  if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}

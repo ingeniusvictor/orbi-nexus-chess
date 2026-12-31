@@ -1,3 +1,5 @@
+import {clash,clashTime,clashDuration} from "./src/clash.js"
+const fighters={}
 import {knockdown,fallClock} from './src/fall.js'
 import {stature} from './src/stature.js'
 import {reaction} from './src/barrier.js'
@@ -55,6 +57,7 @@ for(const key of Object.keys(labels)){
  arena.add(actor);actor.add(parent)
  const bounds=new T.Box3().setFromObject(parent,true)
  parent.scale.setScalar(stature[key[1]]/bounds.getSize(new T.Vector3()).y)
+ fighters[key]={actor,pose}
  const fall=knockdown(arena,actor,key[1])
  for(const t of [.657,.692,.71]){
   pose(t,false,'duel',0,'p',true)
@@ -75,3 +78,35 @@ console.log('11 guardianes verificados en ataque y reacción')
 
 for(let i=1;i<=9600;i++)assert.ok(fallClock(i/9600)>fallClock((i-1)/9600))
 assert.equal(fallClock(1),1)
+let previous=0
+for(let ms=0;ms<=clashDuration;ms++){
+ const {t}=clashTime(ms/clashDuration)
+ assert.ok(t>=previous-1e-10)
+ previous=t
+}
+assert.equal(previous,1)
+let pairs=0
+for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.entries(fighters)){
+ if(a[0]===b[0]||a==='wn'&&b==='bp')continue
+ for(const reverse of [false,true]){
+  const group=new T.Group(),cam=new T.PerspectiveCamera()
+  group.rotation.y=reverse?Math.PI:0
+  group.add(left.actor,right.actor)
+  const play=clash(group,left.actor,right.actor,[0x33ffaa,0xff44ff],reverse)
+  for(const s of [0,.25,.71,1.075,1.48,1.8,2.3]){
+   for(const [i,f] of [left,right].entries()){
+    f.actor.position.set(i?.85:-.94,.03,0)
+    f.actor.rotation.set(0,i?-1.23:1.21,0,'ZXY')
+    f.pose(.276,!i,'duel',0,i?a[1]:b[1])
+   }
+   const {gap,index}=play(s,cam)
+   assert.ok(Number.isFinite(gap))
+   if(s===.71||s===1.48){
+    assert.ok(gap<.00001)
+    assert.equal(index,Number((s===1.48)!==reverse))
+   }
+  }
+  pairs++
+ }
+}
+console.log(pairs,'variantes de intercambio con escudo proyectado OK')

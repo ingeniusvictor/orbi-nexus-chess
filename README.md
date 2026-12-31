@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.32
+# ORBI Nexus Chess · 0.33
 
+Las cinemáticas generales entre dos guardianes articulados incluyen una finta, un choque contra escudo proyectado y una réplica. La iniciativa alterna al repetir el cruce.
 En las cinemáticas generales, los guardianes articulados aterrizan según el peso de la pieza antes de desintegrarse.
 En Ruptura de inercia, Null Seed cae de espaldas y su escudo se asienta antes de la desintegración.
 En Cinemáticas, repite un mismo cruce general para alternar la defensa habitual y la esquiva en giro. Cada contraataque lleva la energía del defensor.

@@ -1,0 +1,88 @@
+import * as T from 'three'
+import {aimChain,groundFeet} from './breakthrough.js'
+import {fallClock} from './fall.js'
+import {sequence} from './sequence.js'
+import {fx} from './fx.js'
+const ease=T.MathUtils.smoothstep
+const V=(...p)=>new T.Vector3(...p)
+export const clashDuration=11900
+export function clashTime(u){
+ const ms=u*clashDuration,local=ms-4896
+ const frame=sequence(fallClock((ms-T.MathUtils.clamp(local,0,2300))/9600),true)
+ if(local>=0&&local<=2300)frame.clash=local/1000
+ return frame
+}
+export function clash(group,left,right,colors,reverse){
+ const actors=[left,right]
+ const rigs=actors.map(o=>o.getObjectByProperty('isSkinnedMesh',true).skeleton.bones)
+ const feet=actors.map(o=>groundFeet(o,group))
+ function make(geometry){
+  const o=new T.Mesh(geometry,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}))
+  o.owned=true;o.visible=false;group.add(o);return o
+ }
+ const shield=make(new T.RingGeometry(.205,.226,8))
+ const core=make(new T.OctahedronGeometry(.088))
+ const shock=make(new T.RingGeometry(.94,1,40))
+ const impacts=[.71,1.48]
+ let sounds=0
+ return (s,cam)=>{
+  shield.visible=core.visible=shock.visible=false
+  if(s===undefined)return
+  const beat=(a,b,c,d)=>ease(s,a,b)-ease(s,c,d)
+  const mix=beat(0,.38,1.79,2.3)
+  const feint=beat(.06,.29,.29,.51)
+  const change=ease(s,.91,1.18)
+  const index=Number(s>1.075)!==Number(reverse)?1:0
+  const strike=beat(.44,.71,.78,1.06)+beat(1.1,1.48,1.57,1.94)
+  const recoil=beat(.71,.82,.83,1.1)+beat(1.48,1.61,1.65,2.08)
+  const guard=beat(.32,.63,.84,1.05)+beat(1.11,1.38,1.69,1.97)
+  const first=reverse?1:0
+  for(let i=0;i<2;i++){
+   const actor=actors[i],bones=rigs[i],dir=i?-1:1
+   const weight=i===first?1-change:change
+   const hit=weight*strike,block=(1-weight)*guard,stun=(1-weight)*recoil
+   const load=(i===first?feint:beat(.85,1.14,1.14,1.36))
+   const step=beat(.02,.21,.21,.42)+beat(1.78,2.02,2.02,2.3)
+   actor.position.x=T.MathUtils.lerp(actor.position.x,-dir*(.62-.176*hit+.15*stun+.085*load),mix)
+   actor.position.z+=dir*.083*mix
+   actor.rotation.y+=dir*(.3*mix+.48*hit-.43*load-.32*block)
+   actor.rotation.z+=dir*(.13*load-.145*hit+.16*stun)
+   bones[1].rotation.y+=.51*hit-.38*load-.32*block
+   bones[1].rotation.x+=.21*hit-.28*stun+.09*block
+   bones[2].rotation.y-=.38*hit-.28*load
+   bones[2].rotation.x+=.18*stun-.14*hit
+   bones[7].rotation.x-=.87*block
+   bones[8].rotation.x-=.48*block
+   bones[3].rotation.x+=.5*load
+   bones[5].rotation.x-=.39*step+.25*hit
+   bones[6].rotation.x+=.63*step+.39*hit
+   bones[9].rotation.x-=.35*stun
+   bones[10].rotation.x+=.67*stun
+   feet[i](mix)
+  }
+  const arm=rigs[index],def=rigs[1-index],dir=index?-1:1
+  const target=def[7].localToWorld(V(0,-.07,.26))
+  const tip={position:V(-.032,-.17,.075)}
+  aimChain(arm[3],arm[4],tip,target,V(-.4,-1,.1),strike)
+  const fist=group.worldToLocal(arm[4].localToWorld(tip.position.clone()))
+  const pad=group.worldToLocal(target)
+  // The projected shield meets the gauntlet at full extension even for
+  // mismatched arm lengths. Neither skeleton is scaled.
+  pad.lerp(fist,strike)
+  shield.position.copy(pad);shield.rotation.set(0,.98*dir,s*.7)
+  shield.scale.setScalar(guard);shield.visible=guard>0
+  shield.material.color.set(colors[1-index])
+  core.position.copy(fist);core.scale.setScalar(strike);core.visible=strike>0
+  core.material.color.set(colors[index])
+  const age=(s-impacts[Number(s>1.075)])/.26
+  if(age>=0&&age<1){
+   shock.visible=true;shock.position.copy(pad);shock.rotation.y=.65*dir
+   shock.scale.setScalar(.09+.41*age);shock.material.opacity=(1-age)**2
+  }
+  while(sounds<2&&s>=impacts[sounds]){fx(sounds?'impact':'step',dir*.15);sounds++}
+  const q=cam.quaternion.clone()
+  cam.position.lerp(group.localToWorld(V(-.54+change,1.05+.22*change,(4.21-.24*strike)*Math.max(1,1.32/cam.aspect))),mix)
+  cam.lookAt(group.localToWorld(V(0,.8,0)));cam.quaternion.slerp(q,1-mix)
+  return {gap:fist.distanceTo(pad),index}
+ }
+}
