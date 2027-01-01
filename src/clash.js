@@ -104,13 +104,25 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
    }
    if(low)lowStance(i,actor,bones,move)
    if(tower)lift+=tower.pose(s,i,actor,bones)
+   // Transfer weight onto the lead leg. Let the opposite arm trail the
+   // hip and roll the sole under the ankle as the knee extends.
+   const shift=beat(.17,.405,.51,.8)-beat(1.57,1.83,1.91,2.23)
+   const stride=dir*shift
+   bones[5].rotation.x-=.31*stride
+   bones[9].rotation.x+=.31*stride
+   bones[6].rotation.x+=.36*Math.max(0,stride)
+   bones[10].rotation.x+=.36*Math.max(0,-stride)
+   bones[4].rotation.x-=.43*load
+   bones[8].rotation.x+=.25*stride
+   bones[11].rotation.x-=.23*stride
+   bones[12].rotation.x+=.23*stride
    feet[i](mix)
    actor.position.y+=lift
   }
   if(aerial)flyBy(s,side,actors,rigs,feet)
   const arm=rigs[index],def=rigs[1-index],dir=index?-1:1
   const target=evade?group.localToWorld(V(-.56,1.19,-.1)):aerial?def[1].localToWorld(V(0,.08,-.18)):low?def[10].localToWorld(V(0,.04,.12)):def[7].localToWorld(V(0,-.07,.26))
-  const tip={position:V(-.032,-.17,.075)}
+  const tip=arm[13]
   aimChain(arm[3],arm[4],tip,target,V(-.4,-1,.1),strike)
   const fist=group.worldToLocal(arm[4].localToWorld(tip.position.clone()))
   const pad=group.worldToLocal(target)

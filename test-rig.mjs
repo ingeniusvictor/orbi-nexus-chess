@@ -25,7 +25,24 @@ for(const key of Object.keys(labels)){
  geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*a.count),2))
  const parent=new T.Group();parent.add(new T.Mesh(geo))
  const pose=rig(parent,key+'g'),mesh=parent.children[0]
- assert.equal(mesh.skeleton.bones.length,11)
+ assert.equal(mesh.skeleton.bones.length,15)
+ parent.updateMatrixWorld(true)
+ const pt=new T.Vector3(),weights=new T.Vector4()
+ const rest=Array.from({length:a.count},(_,i)=>{
+  weights.fromBufferAttribute(mesh.geometry.attributes.skinWeight,i)
+  assert(Math.abs(weights.manhattanLength()-1)<1e-5,key)
+  return mesh.getVertexPosition(i,new T.Vector3())
+ })
+ for(const joint of mesh.skeleton.bones.slice(3)){
+  const original=joint.rotation.x
+  joint.rotation.x+=.4
+  parent.updateMatrixWorld(true)
+  let moved=0
+  for(let i=0;i<a.count;i++)if(mesh.getVertexPosition(i,pt).distanceTo(rest[i])>.003)moved++
+  joint.rotation.x=original
+  assert(moved>20,key+' '+joint.name+' displaced '+moved+' vertices')
+ }
+ parent.updateMatrixWorld(true)
  for(const attack of [true,false]){
  pose(attack?.49:.65,attack,'duel',0,'n');parent.updateMatrixWorld(true)
  let count=0

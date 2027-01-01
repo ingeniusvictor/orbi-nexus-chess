@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.42
+# ORBI Nexus Chess · 0.43
 
+Los doce guardianes usan 15 huesos y pesos adaptados a cada modelo al cargar el combate. Los GLB originales se conservan.
 Las torres bloquean con un bastión de plasma y embisten. La distancia de retroceso depende de la pieza que recibe el impacto.
 QUANTUM blanca ya tiene tótem y guardiana propios. Sus órbitas doradas y su núcleo turquesa distinguen las dos formas de sus contrapartes Null. La articulación se genera al cargar el juego.
 Los alfiles abren el intercambio con un paso diagonal y tres impactos de luz o sombra que alcanzan al rival desde distintos ángulos.
