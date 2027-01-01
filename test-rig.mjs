@@ -94,7 +94,7 @@ for(const key of Object.keys(labels)){
  }
 
 }
-console.log('11 guardianes verificados en ataque y reacción')
+console.log('12 guardianes verificados en ataque y reacción')
 
 
 for(let i=1;i<=9600;i++)assert.ok(fallClock(i/9600)>fallClock((i-1)/9600))

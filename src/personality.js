@@ -11,6 +11,7 @@ const traits={
  bb:[2.25,.22,.084,.16,.8,1.13,'Acecho del alfil'],
  wk:[1.07,.12,.01,-.07,.34,.59,'Juramento de GAIA'],
  bk:[1.32,.09,.05,.11,.4,.6,'Dominio de Null GAIA'],
+ wq:[1.83,.23,.032,-.18,.46,.92,'Ascensión de QUANTUM'],
  bq:[1.55,.25,.025,.18,.42,.92,'Órbita de Null QUANTUM']
 }
 export const gesture=id=>traits[id][6]
@@ -34,8 +35,9 @@ export function character(id,t,action,seconds){
   case 'bb':bank=-.14*salute;turn-=.33*salute;head+=.17*salute;break
   case 'wk':tilt+=.19*salute;chin-=.09*salute;break
   case 'bk':turn+=.24*salute;tilt-=.12*salute;break
+  case 'wq':turn-=.29*Math.sin(2*Math.PI*t)*salute;chin-=.21*salute;bank=-.14*salute;arm+=.49*salute;break
   case 'bq':turn+=.31*Math.sin(2*Math.PI*t)*salute;chin-=.25*salute;bank=.11*salute;break
  }
- const hover=id==='bq'||id==='wb'||id==='bb'
+ const hover=id==='wq'||id==='bq'||id==='wb'||id==='bb'
  return {tilt,turn,head,chin,arm,shield,bank,guard,recoil,lift:hover?.075+.04*breath+.14*salute:0}
 }

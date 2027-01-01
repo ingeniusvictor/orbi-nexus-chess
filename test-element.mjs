@@ -4,7 +4,7 @@ import {elements,cast} from './src/element.js'
 import {motion} from './src/director.js'
 import {labels} from './src/rig.js'
 const paths=new Set()
-for(const id of [...Object.keys(labels),'wq']){
+for(const id of Object.keys(labels)){
  const group=new Group(),update=cast(group,id)
  const mesh=group.children[0],attr=mesh.geometry.attributes.position
  for(let i=0;i<=100;i++){

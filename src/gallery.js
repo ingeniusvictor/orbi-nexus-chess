@@ -63,7 +63,7 @@ export function installGallery({load,body,tips,names,flat,fx}){
   const phase=action==='hit'?(t<.68?t:.68*(1-t)/.32):t
   const pose=character(id,t,action,reduced.matches?0:seconds)
   model.pose?.(phase,action!=='hit',action==='attack'||action==='hit'?'duel':action,reduced.matches?0:seconds)
-  model.rotation.y=angle+(form==='g'&&action==='victory'&&id==='bq'?Math.PI*2*t*t*(3-2*t):0)
+  model.rotation.y=angle+(form==='g'&&action==='victory'&&id[1]==='q'?(id==='wq'?-1:1)*Math.PI*2*t*t*(3-2*t):0)
   model.position.y=.007+(form==='g'?pose.lift:0)+(action==='attack'&&id==='wn'?.15*Math.sin(Math.PI*t):0)
   lamp.intensity=5+(action==='victory'?4*Math.sin(Math.PI*t):0)
   ring.rotation.y=angle*.2+breath*.09

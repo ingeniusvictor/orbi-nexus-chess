@@ -9,10 +9,9 @@ for(const [name,fen,from,to] of levels){
  if(name===levels.at(-1)[0])assert(game.isCheckmate());
 }
 for(const side of "wb")for(const piece of "prnbqk")for(const form of "gt"){
- if(side+piece==="wq")continue;
  const file=read("public/models/"+side+piece+form+".glb");
  assert.equal(file.toString("ascii",0,4),"glTF");
  assert.equal(file.readUInt32LE(8),file.length);
 }
-console.log("10 misiones y 22 modelos verificados");
+console.log("10 misiones y 24 modelos verificados");
 

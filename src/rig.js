@@ -2,14 +2,14 @@ import {compression} from './ground.js'
 import {exchange} from './choreography.js'
 import {character} from './personality.js'
 import * as T from 'three'
-export const labels={wn:'KINETRIX',wp:'SEED',wk:'GAIA',wb:'Alfil ORBI',wr:'Torre ORBI',bn:'Fracture Rider',bp:'Null Seed',bk:'Null GAIA',bb:'Alfil Null',br:'Torre Null',bq:'Null QUANTUM'}
+export const labels={wq:'QUANTUM',wn:'KINETRIX',wp:'SEED',wk:'GAIA',wb:'Alfil ORBI',wr:'Torre ORBI',bn:'Fracture Rider',bp:'Null Seed',bk:'Null GAIA',bb:'Alfil Null',br:'Torre Null',bq:'Null QUANTUM'}
 // Hip, neck, shoulder half-span, shoulder and elbow heights, depth and arm travel.
 const profiles={
  wn:[.49,.78,.14,.72,.58,0,1],bn:[.47,.76,.15,.71,.62,.055,.32],
  wp:[.34,.58,.18,.54,.43,-.074,.58],bp:[.35,.59,.18,.54,.42,-.057,.58],
  wr:[.41,.81,.24,.74,.53,0,.45],br:[.41,.73,.24,.72,.54,0,.21],
  wb:[.51,.79,.13,.72,.61,-.06,.24],bb:[.48,.77,.15,.72,.59,.08,.25],
- wk:[.47,.73,.13,.66,.52,.13,0],bk:[.48,.69,.13,.65,.53,.05,0],bq:[.45,.74,.11,.69,.56,-.05,.1]
+ wk:[.47,.73,.13,.66,.52,.13,0],bk:[.48,.69,.13,.65,.53,.05,0],wq:[.45,.74,.11,.69,.56,-.05,.1],bq:[.45,.74,.11,.69,.56,-.05,.1]
 }
 const fade=(v,m,r)=>{let t=T.MathUtils.clamp(.5+(v-m)/(2*r),0,1);return t*t*(3-2*t)}
 const cache=new Map()

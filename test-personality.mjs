@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {labels} from './src/rig.js'
 import {character,gesture} from './src/personality.js'
 const ids=Object.keys(labels)
-assert.equal(ids.length,11)
+assert.equal(ids.length,12)
 assert.equal(new Set(ids.map(gesture)).size,ids.length)
 const poses=new Set()
 for(const id of ids){
@@ -21,4 +21,4 @@ for(const id of ids){
  poses.add(JSON.stringify(keys.map(k=>peak[k])))
 }
 assert.equal(poses.size,ids.length)
-console.log('11 gestos distintos y regreso a postura base OK')
+console.log('12 gestos distintos y regreso a postura base OK')

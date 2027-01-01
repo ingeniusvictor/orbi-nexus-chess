@@ -143,7 +143,6 @@ if(overhead){cam.position.set(0,15.6,flipped?-.01:.01).multiplyScalar(Math.max(1
 cam.position.set(0,10.3,flipped?-10.7:10.7).multiplyScalar(Math.max(1.06,1.28/cam.aspect));cam.lookAt(0,0,flipped?-.4:.4)}
 new ResizeObserver(camera).observe(stage);camera()
 function load(key){
-if(key.startsWith('wq'))return Promise.resolve(null)
 return models[key]??=loader.loadAsync('/models/'+key+'.glb').catch(()=>{$('info').textContent='Error GLB · '+key;return null})}
 const heights={p:.62,r:.81,n:.87,b:.92,q:1.04,k:1.15}
 function body(key,data,pilot=false){
@@ -390,7 +389,7 @@ else l.pose?.(clamp((t-.76)/.16),true,'victory')
 if(t>.77&&labels[a])$('sceneTitle').textContent=gesture(a)
 r.pose?.(t,false,'duel',0,reducedDuel?null:a[1],!!exchange)
 l.scale.setScalar(u);r.scale.setScalar(breakup?.active?u:u*(1-smooth((t-.59)*6)))
-if(bind?.(sceneTime)>.15)$('sceneTitle').textContent=holds[a[1]]
+if(bind?.(sceneTime)>.15)$('sceneTitle').textContent=a==='wq'?'Órbita de luz':holds[a[1]]
 const moveTitle=finishMove?.(sceneTime)
 if(moveTitle)$('sceneTitle').textContent=moveTitle
 ribbons(sceneTime,l,r)

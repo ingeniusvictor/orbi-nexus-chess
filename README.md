@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.40
+# ORBI Nexus Chess · 0.41
 
+QUANTUM blanca ya tiene tótem y guardiana propios. Sus órbitas doradas y su núcleo turquesa distinguen las dos formas de sus contrapartes Null. La articulación se genera al cargar el juego.
 Los alfiles abren el intercambio con un paso diagonal y tres impactos de luz o sombra que alcanzan al rival desde distintos ángulos.
 KINETRIX y Fracture Rider esquivan por el aire y golpean por detrás en los duelos generales entre guardianes articulados. Al repetir el cruce invierten el recorrido. KINETRIX contra Null Seed conserva su secuencia propia.
 En las cinemáticas de peón contra torre o rey, la esquiva rasante evita el golpe alto y el peón ataca la pierna de apoyo. El rey solo se enfrenta como defensor en la Arena.
@@ -33,13 +34,13 @@ Juego educativo de ajedrez del universo ORBI. Las capturas representan el result
  
 ## Gestos de los guardianes · V0.12
 
-En la galería, selecciona Guardia o Victoria para comparar los movimientos de los once guardianes. Cada uno tiene su propio ritmo de respiración, reacción al impacto y gesto tras una captura. Las animaciones se calculan sobre el esqueleto en tiempo real.
+En la galería, selecciona Guardia o Victoria para comparar los movimientos de los doce guardianes. Cada uno tiene su propio ritmo de respiración, reacción al impacto y gesto tras una captura. Las animaciones se calculan sobre el esqueleto en tiempo real.
 
 
 - **Partida** contra Explorador, Estratega, Maestro o una segunda persona en el mismo dispositivo. Maestro ejecuta una búsqueda local con poda alfa-beta, límite temporal y hasta cuatro medias jugadas de profundidad. El nombre no certifica un Elo.
 - **Campaña** con cinco posiciones independientes. GAIA, HYDRO y TERMO introducen mates en una. FOTON y QUANTUM requieren una secuencia de mate en dos con defensa forzada. Se permite elegir cualquier capítulo.
 - **Academia** con diez ejercicios guiados. Las pistas son opcionales.
-- **Arena** con once guardianes, cámara lenta y salida con Escape. Los esqueletos procedurales se calculan sobre los GLB en tiempo de ejecución. QUANTUM blanca conserva su modelo provisional.
+- **Arena** con doce guardianes, cámara lenta y salida con Escape. Los esqueletos procedurales se calculan sobre los GLB en tiempo de ejecución.
 - **Guardado** de partida, mundo, medallas y ejercicios en el navegador. La campaña y la academia conservan la partida normal. No hay sincronización entre equipos.
 - **Accesibilidad** con vista táctica, efectos de sonido opcionales y tablero 2D automático sin WebGL. La arena requiere WebGL 2.
 
@@ -51,7 +52,7 @@ Ver [canon](docs/ORBI_CANON.md). Los avisos de Three.js y chess.js se conservan 
 
 ## Herramientas de aprendizaje de la versión 0.10
 
-- **Galería 3D** en la portada. Permite seleccionar entre los once guardianes disponibles, alternar tótem y guardián, girar el modelo y ensayar posturas. Requiere WebGL 2.
+- **Galería 3D** en la portada. Permite seleccionar entre los doce guardianes disponibles, alternar tótem y guardián, girar el modelo y ensayar posturas. Requiere WebGL 2.
 - **Guía** en partida normal. Las casillas naranjas indican que el oponente tiene una captura legal de la pieza tras mover, incluso al paso. Una casilla sin aviso no garantiza seguridad a largo plazo.
 - **Pista** recomienda un movimiento mediante el motor local y muestra una explicación breve. La decisión queda en manos del jugador.
 - **Analizar** recorre posiciones anteriores sin modificar la partida. Admite exportar PGN y revivir capturas en 3D. El visor de análisis usa iniciales españolas y el archivo utiliza SAN internacional.
