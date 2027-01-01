@@ -89,6 +89,11 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
      bones[1].rotation.z+=.32*drive
      break
     case 'q':
+     // Keep the free arm active during the spin and parry.
+     bones[7].rotation.z+=.51*drive+.32*load
+     bones[8].rotation.x-=.42*drive+.28*load
+     bones[3].rotation.z-=.33*block
+     bones[4].rotation.x-=.58*block
      lift=.19*drive;actor.position.z+=.34*drive
      actor.rotation.y+=dir*.79*drive
      break

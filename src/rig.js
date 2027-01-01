@@ -162,6 +162,24 @@ export function rig(obj,key,pilot=false){
     bones[4].rotation.x-=.38*shift-.22*push
     bones[8].rotation.x-=.31*guard
    }
+   // The queen catches with her left and brings the right forearm up
+   // a beat later. The rider opens his free arm to balance the lunge.
+   if(action==='duel'&&opponent&&(id[1]==='q'||(id==='wn'&&opponent==='q'))){
+    const catchLeft=ramp(.26,.39)-ramp(.48,.61)
+    const sweep=ramp(.36,.495)-ramp(.525,.66)
+    const release=ramp(.49,.56)-ramp(.56,.71)
+    const queen=id[1]==='q'
+    bones[7].rotation.z+=(queen?.32:.34)*catchLeft+.22*release
+    bones[7].rotation.x-=.36*catchLeft-(attack?.49:.18)*sweep
+    bones[8].rotation.x-=(queen?.38:.53)*sweep+.21*release
+    bones[14].rotation.z+=.38*sweep-.24*release
+    if(queen){
+     bones[3].rotation.z-=.29*catchLeft+.4*release
+     bones[3].rotation.x-=attack?.24*sweep:.57*sweep
+     bones[4].rotation.x-=.41*catchLeft+(attack?.12:.51)*sweep
+     bones[13].rotation.z-=.38*catchLeft
+    }
+   }
    bones[11].rotation.set(-.58*(bones[5].rotation.x+bones[6].rotation.x),0,0)
    bones[12].rotation.set(-.58*(bones[9].rotation.x+bones[10].rotation.x),0,0)
    bones[13].rotation.set(-.23*guard+.16*push,0,.09*shift)

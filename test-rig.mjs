@@ -43,6 +43,15 @@ for(const key of Object.keys(labels)){
   assert(moved>20,key+' '+joint.name+' displaced '+moved+' vertices')
  }
  parent.updateMatrixWorld(true)
+ if(['wn','bq','wq'].includes(key)){
+  const opponent=key==='wn'?'q':'n'
+  const arms=[3,4,7,8]
+  const frames=[.26,.39,.5,.56,.65].map(t=>{
+   pose(t,key==='wn','duel',0,opponent)
+   return arms.map(i=>mesh.skeleton.bones[i].quaternion.clone())
+  })
+  arms.forEach((id,i)=>assert(Math.max(...frames.map(f=>f[i].angleTo(frames[0][i])))>.25,key+' arm '+id))
+ }
  for(const attack of [true,false]){
  pose(attack?.49:.65,attack,'duel',0,'n');parent.updateMatrixWorld(true)
  let count=0
