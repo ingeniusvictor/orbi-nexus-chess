@@ -93,7 +93,7 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
 
 // Clone only materials for the defeated guardian. World-space fragments
 // retain their animated pose while the luminous front passes through them.
-export function dissolve(actor,color,core=color,role='p'){
+export function dissolve(actor,color,core=color,role='p',low=false){
  const centers=[new T.Vector3(9,9,9),new T.Vector3(9,9,9)],clock={value:-1}
  const wear={value:new T.Vector3()}
  const fracture={value:0},plasma={value:new T.Color(core)}
@@ -102,21 +102,22 @@ export function dissolve(actor,color,core=color,role='p'){
   if(!m.isMesh||!m.material?.isMeshStandardMaterial)return
   const mat=m.material=m.material.clone()
   materials.push(mat)
-  mat.customProgramCacheKey=()=> 'orbi-breakup-v5'
+  mat.customProgramCacheKey=()=> 'orbi-breakup-v6'
   mat.onBeforeCompile=s=>{
    s.uniforms.wearState=wear
+   s.uniforms.lowHit={value:low}
    s.uniforms.plateCenters={value:centers};s.uniforms.damageAge=clock
    s.uniforms.breakType={value:"pnbrkq".indexOf(role)};s.uniforms.fracture=fracture;s.uniforms.plasmaTint=plasma
    s.uniforms.cutHeight=front;s.uniforms.cutTint=tint
    s.vertexShader='varying vec3 shellPoint;varying vec3 arenaPoint;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nshellPoint=position;arenaPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
-   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform vec3 wearState;uniform vec3 plateCenters[2];uniform float damageAge;uniform int breakType;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform bool lowHit;uniform vec3 wearState;uniform vec3 plateCenters[2];uniform float damageAge;uniform int breakType;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     // Rest-space scars stay attached to the moving armour. The initial
     // heat fades, but each scar survives until the end of this duel.
     if(wearState.x+wearState.y>0.){
      vec2 uvScar=vec2(shellPoint.x+.22*shellPoint.z,shellPoint.y);
      for(int j=0;j<2;j++){
       float force=j==0?wearState.x:wearState.y;
-      vec2 d=uvScar-(j==0?vec2(.19,.56):vec2(-.04,.62));
+      vec2 d=uvScar-(lowHit?vec2(.14,.30):(j==0?vec2(.19,.56):vec2(-.04,.62)));
       float radius=length(d);
       float angle=atan(d.y,d.x+.000001);
       float edge=abs(sin(angle*3.+radius*12.+.38*sin(radius*120.)))*radius;

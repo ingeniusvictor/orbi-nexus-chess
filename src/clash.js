@@ -1,3 +1,4 @@
+import {undercut,footSweep,lowStance} from './undercut.js'
 import * as T from 'three'
 import {aimChain,groundFeet} from './breakthrough.js'
 import {fallClock} from './fall.js'
@@ -13,6 +14,8 @@ export function clashTime(u){
  return frame
 }
 export function clash(group,left,right,colors,reverse,roles=[]){
+ const low=undercut(...roles)
+ reverse=low?!reverse:!!reverse
  const actors=[left,right]
  const rigs=actors.map(o=>o.getObjectByProperty('isSkinnedMesh',true).skeleton.bones)
  const feet=actors.map(o=>groundFeet(o,group))
@@ -32,7 +35,9 @@ export function clash(group,left,right,colors,reverse,roles=[]){
   const mix=beat(0,.38,1.79,2.3)
   const feint=beat(.06,.29,.29,.51)
   const change=ease(s,.91,1.18)
-  const index=Number(s>1.075)!==Number(reverse)?1:0
+  const index=Number((s>1.075)!==reverse)
+  const evade=low&&index===1
+  const move=low?footSweep(s,!reverse):null
   const strike=beat(.44,.71,.78,1.06)+beat(1.1,1.48,1.57,1.94)
   const recoil=beat(.71,.82,.83,1.1)+beat(1.48,1.61,1.65,2.08)
   const guard=beat(.32,.63,.84,1.05)+beat(1.11,1.38,1.69,1.97)
@@ -40,7 +45,7 @@ export function clash(group,left,right,colors,reverse,roles=[]){
   for(let i=0;i<2;i++){
    const actor=actors[i],bones=rigs[i],dir=i?-1:1
    const weight=i===first?1-change:change
-   const hit=weight*strike,block=(1-weight)*guard,stun=(1-weight)*recoil
+   const hit=weight*strike,block=low?0:(1-weight)*guard,stun=low?0:(1-weight)*recoil
    const load=(i===first?feint:beat(.85,1.14,1.14,1.36))
    const step=beat(.02,.21,.21,.42)+beat(1.78,2.02,2.02,2.3)
    actor.position.x=T.MathUtils.lerp(actor.position.x,-dir*(.62-.176*hit+.15*stun+.085*load),mix)
@@ -89,32 +94,33 @@ export function clash(group,left,right,colors,reverse,roles=[]){
      actor.position.x-=dir*.085*stun
      break
    }
+   if(low)lowStance(i,actor,bones,move)
    feet[i](mix)
    actor.position.y+=lift
   }
   const arm=rigs[index],def=rigs[1-index],dir=index?-1:1
-  const target=def[7].localToWorld(V(0,-.07,.26))
+  const target=evade?group.localToWorld(V(-.56,1.19,-.1)):low?def[10].localToWorld(V(0,.04,.12)):def[7].localToWorld(V(0,-.07,.26))
   const tip={position:V(-.032,-.17,.075)}
   aimChain(arm[3],arm[4],tip,target,V(-.4,-1,.1),strike)
   const fist=group.worldToLocal(arm[4].localToWorld(tip.position.clone()))
   const pad=group.worldToLocal(target)
   // The projected shield meets the gauntlet at full extension even for
   // mismatched arm lengths. Neither skeleton is scaled.
-  pad.lerp(fist,strike)
+  if(!evade)pad.lerp(fist,strike)
   shield.position.copy(pad);shield.rotation.set(0,.98*dir,s*.7)
-  shield.scale.setScalar(guard);shield.visible=guard>0
+  shield.scale.setScalar(guard);shield.visible=!evade&&guard>0
   shield.material.color.set(colors[1-index])
   core.position.copy(fist);core.scale.setScalar(strike);core.visible=strike>0
   core.material.color.set(colors[index])
   const age=(s-impacts[Number(s>1.075)])/.26
-  if(age>=0&&age<1){
+  if(!evade&&age>=0&&age<1){
    shock.visible=true;shock.position.copy(pad);shock.rotation.y=.65*dir
    shock.scale.setScalar(.09+.41*age);shock.material.opacity=(1-age)**2
   }
-  while(sounds<2&&s>=impacts[sounds]){fx(sounds?'impact':'step',dir*.15);sounds++}
+  while(sounds<2&&s>=impacts[sounds]){if(!low||sounds===Number(reverse))fx(low||sounds?'impact':'step',dir*.15);sounds++}
   const q=cam.quaternion.clone()
   cam.position.lerp(group.localToWorld(V(-.54+change,1.05+.22*change,(4.21-.24*strike)*Math.max(1,1.32/cam.aspect))),mix)
-  cam.lookAt(group.localToWorld(V(0,.8,0)));cam.quaternion.slerp(q,1-mix)
-  return {gap:fist.distanceTo(pad),index}
+  cam.lookAt(group.localToWorld(V(0,low?.83-.21*move.sweep:.8,0)));cam.quaternion.slerp(q,1-mix)
+  return {gap:fist.distanceTo(evade?group.worldToLocal(def[2].getWorldPosition(V())):pad),index,evade,title:low?(evade?'Esquiva rasante':'Golpe al apoyo'):null}
  }
 }

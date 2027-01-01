@@ -1,3 +1,4 @@
+import {undercut} from './undercut.js'
 import {wearTrack} from './wear.js'
 import {plates} from './plates.js'
 import {finisher} from './finisher.js'
@@ -364,7 +365,7 @@ const pilot=special?breakthrough(duel,l,r):null
 const pivot=pivots.has(a+b)
 if(portraits&&!pilot){if(pivot)pivots.delete(a+b);else pivots.add(a+b)}
 const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,pivot):null
-if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1],pilot?'n':a[1])
+if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1],pilot?'n':a[1],undercut(a[1],b[1]))
 const armor=breakup?.active?plates(duel,r,elements[b][1],breakup):null
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
@@ -372,7 +373,7 @@ const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]
 const bind=melee?grip(duel,l,r,a,b[1]):null
 const finishMove=melee?finisher(l,r,a):null
 if(portraits&&l.pose)scars=dissolve(l,elements[b][1],energy,b[1])
-const wear=wearTrack({pilot,pivot,melee,role:a[1],hold:bind})
+const wear=wearTrack({pilot,pivot,melee,role:a[1],defender:b[1],hold:bind})
 let landed=false,parried=false
 await film(pilot?duration:fast?1200:melee?clashDuration:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s,clash:beat},elapsedMs)=>{
 const inClash=s!==undefined
@@ -405,8 +406,8 @@ armor?.(damageAge)
 debris?.(damageAge)
 if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
 exchange?.(counterTime,l,r,cam,landing?.fade??t)
-melee?.(beat,cam)
-if(beat!==undefined)$('sceneTitle').textContent=beat<.43?'Finta':beat<1.075?'Choque de guardias':'Réplica'
+const contactTitle=melee?.(beat,cam)?.title
+if(beat!==undefined)$('sceneTitle').textContent=contactTitle??(beat<.43?'Finta':beat<1.075?'Choque de guardias':'Réplica')
 if(counterTime!==undefined){
  $('sceneTitle').textContent=counterTime<.445?elements[b][0]:pivot?'Esquiva en giro':a[1]==='n'?'Evasión aérea':'bq'.includes(a[1])?'Paso lateral':'Bloqueo'
  if(!parried&&counterTime>=.445){fx('step',-.3);parried=true}

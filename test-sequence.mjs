@@ -131,3 +131,10 @@ assert.equal(track(4615).left.length(),0)
 assert.ok(track(5200).left.y>.6)
 assert.equal(track(0).left.length(),0)
 console.log('Desgaste · esquivas, impactos, presas, pausa y reinicio OK')
+for(const defender of ['r','k'])for(const pivot of [true,false]){
+ const damage=wearTrack({role:'p',defender,pivot,melee:true})
+ const start=damage(4895).left.clone()
+ assert.equal(damage(5900).right.x>0,pivot)
+ assert.equal(damage(6800).left.x,start.x)
+ assert.equal(damage(6800).right.x,.68)
+}

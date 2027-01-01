@@ -120,11 +120,14 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
     f.actor.rotation.set(0,i?-1.23:1.21,0,'ZXY')
     f.pose(.276,!i,'duel',0,i?a[1]:b[1])
    }
-   const {gap,index}=play(s,cam)
+   const {gap,index,evade}=play(s,cam)
    assert.ok(Number.isFinite(gap))
    if(s===.71||s===1.48){
-    assert.ok(gap<.00001)
-    assert.equal(index,Number((s===1.48)!==reverse))
+    const low=a[1]==='p'&&'rk'.includes(b[1])
+    assert.equal(index,Number((s===1.48)!==(low?!reverse:reverse)))
+    assert.equal(evade,low&&index===1)
+    if(evade)assert.ok(gap>.32,a+b+' clearance '+gap)
+    else assert.ok(gap<.00001)
    }
   }
   left.actor.userData.height=stature[a[1]]
