@@ -1,3 +1,4 @@
+import {plates} from './src/plates.js'
 import {finisher,titles} from './src/finisher.js'
 import {grip,holds} from './src/grip.js'
 import {clash,clashTime,clashDuration} from "./src/clash.js"
@@ -17,6 +18,11 @@ for(const key of Object.keys(labels)){
  const pos=new Float32Array(3*a.count)
  for(let i=0;i<a.count;i++)for(let k=0;k<3;k++)pos[i*3+k]=b.readFloatLE(28+len+(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+4*k)
  const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pos,3))
+ const index=j.accessors[j.meshes[0].primitives[0].indices],view=j.bufferViews[index.bufferView]
+ const Type=index.componentType===5123?Uint16Array:Uint32Array
+ const offset=b.byteOffset+28+len+(view.byteOffset||0)+(index.byteOffset||0)
+ geo.setIndex(new T.BufferAttribute(new Type(b.buffer,offset,index.count),1))
+ geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*a.count),2))
  const parent=new T.Group();parent.add(new T.Mesh(geo))
  const pose=rig(parent,key+'g'),mesh=parent.children[0]
  assert.equal(mesh.skeleton.bones.length,11)
@@ -59,6 +65,19 @@ for(const key of Object.keys(labels)){
  arena.add(actor);actor.add(parent)
  const bounds=new T.Box3().setFromObject(parent,true)
  parent.scale.setScalar(stature[key[1]]/bounds.getSize(new T.Vector3()).y)
+ const panels=plates(arena,actor,0x55bbff,{centers:[new T.Vector3(),new T.Vector3()]})
+ const pieces=arena.children.slice(-2)
+ for(const age of [-1,.1,.3,.86,1.4]){
+  panels(age)
+  assert.equal(pieces.filter(o=>o.visible).length,age<0||age>1.3?0:age<.18?1:2)
+  for(const o of pieces){
+   assert.ok(o.geometry.attributes.position.count>12,key)
+   if(o.visible){
+    assert.ok(o.geometry.boundingSphere.radius>0&&Number.isFinite(o.position.y))
+    assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))
+   }
+  }
+ }
  fighters[key]={actor,pose}
  const fall=knockdown(arena,actor,key[1])
  for(const t of [.657,.692,.71]){

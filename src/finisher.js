@@ -62,7 +62,13 @@ export function finisher(left,right,id){
   }
   b[2].rotation.x-=.17*lag
   b[2].rotation.y+=side*.21*lag
-  b[3].rotation.z-=.28*lag
+  // Shoulder opens first, then the elbow folds as the plate breaks away.
+  const brace=beat(.527,.55,.556,.615)*weight
+  const fold=beat(.537,.568,.577,.64)*weight
+  b[3].rotation.z-=.38*lag
+  b[4].rotation.x-=.62*fold
+  b[7].rotation.z+=.32*brace
+  b[8].rotation.x-=.45*fold
   if(t>=.448&&t<.596)return titles[id]
  }
 }

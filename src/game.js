@@ -1,3 +1,4 @@
+import {plates} from './plates.js'
 import {finisher} from './finisher.js'
 import {grip,holds} from './grip.js'
 import {clash,clashTime,clashDuration} from './clash.js'
@@ -363,6 +364,7 @@ const pivot=pivots.has(a+b)
 if(portraits&&!pilot){if(pivot)pivots.delete(a+b);else pivots.add(a+b)}
 const exchange=portraits&&!pilot?counter(duel,a[1],b[1],energy,elements[b][1],b,pivot):null
 if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1],pilot?'n':a[1])
+const armor=breakup?.active?plates(duel,r,elements[b][1],breakup):null
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
 const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]]):null
@@ -394,6 +396,7 @@ const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):(elapsedMs-6573.6-(melee?clash
 breakup?.paint(inClash?.56+.215*beats(s).fade:(landing?.fade??t),damageAge)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
+armor?.(damageAge)
 debris?.(damageAge)
 if(inClash)$('sceneTitle').textContent=(s<.85?'Puño cinético':s<2.43?'Espina de vacío':s<4.45?'Cometa cinético':'Ruptura de inercia')+' · '+target.toUpperCase()
 exchange?.(counterTime,l,r,cam,landing?.fade??t)
