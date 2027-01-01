@@ -23,6 +23,9 @@ export function anatomy(id){
   // Both queens were sculpted with the right palm up and left arm down.
   // Below the raised elbow the trailing blades belong to the costume.
   if(role==='q'){
+   // The boots straddle x=0. Separate them by depth, keeping
+   // hanging ornaments on the pelvis.
+   leg=(1-gate(y,.444,.062))*(1-gate(u,.083+Math.max(0,y-.19)*.12,.014))
    const up=x<0
    const palm=up?gate(z,.073,.017)*gate(y,.61,.03)*gate(u,.082,.021)*(1-gate(y,.735,.018)):0
    const outer=gate(u,.096+Math.min(.052,Math.max(0,.77-y)*.24),.016)
@@ -44,6 +47,7 @@ export function anatomy(id){
   return {leg,arm,elbow}
  }
  function joint(s,foot){
+  if(role==='q')return s<0?[foot?-.032:-.047,foot?-.131:-.122]:[foot?.009:.032,foot?.112:.104]
   if(id==='bb'&&s>0)return [foot?.265:.214,.105]
   if(id==='bn')return [s*(foot?.295:.229),s>0?.15:-.054]
   if(role==='p')return [s*(foot?.163:.121),s>0?.016:-.135]

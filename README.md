@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.45
+# ORBI Nexus Chess · 0.46
 
+Pasos alternos, apoyo de rodillas y rotación de pelvis en combate. Las botas de QUANTUM se distinguen por profundidad.
 Ambas reinas cuentan con codos y muñecas adaptados a su postura asimétrica. La prueba mide ambas palmas respecto al pecho.
 QUANTUM defiende con ambos brazos en dos tiempos. KINETRIX equilibra la embestida con el brazo libre frente a la reina.
 Los doce guardianes usan 15 huesos y pesos adaptados a cada modelo al cargar el combate. Los GLB originales se conservan.

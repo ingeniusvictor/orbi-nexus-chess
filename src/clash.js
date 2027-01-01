@@ -1,3 +1,4 @@
+import {transfer} from './footwork.js'
 import {bastion} from './bastion.js'
 import {refraction} from './prism.js'
 import {flyBy} from './vault.js'
@@ -28,7 +29,7 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
   const o=new T.Mesh(geometry,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}))
   o.owned=true;o.visible=false;group.add(o);return o
  }
- if(roles[0]==="b")return refraction(group,actors,rigs,feet,make,colors,side,reverse)
+ if(roles[0]==="b")return refraction(group,actors,rigs,feet,make,colors,side,reverse,roles)
  const tower=roles[0]==='r'&&roles[1]?bastion(make,colors[0],roles[1],reverse):null
  if(tower)reverse=true
  const shield=make(new T.RingGeometry(.205,.226,8))
@@ -112,7 +113,11 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
    // Transfer weight onto the lead leg. Let the opposite arm trail the
    // hip and roll the sole under the ankle as the knee extends.
    const shift=beat(.17,.405,.51,.8)-beat(1.57,1.83,1.91,2.23)
-   const stride=dir*shift
+   // Release the frozen approach pose before taking the next step.
+   if(roles[i]==="q"){
+    for(const j of [5,6,9,10,11,12])bones[j].rotation.x*=1-.86*mix
+   }
+   const stride=dir*shift*(roles[i]==="q"?.45:1)
    bones[5].rotation.x-=.31*stride
    bones[9].rotation.x+=.31*stride
    bones[6].rotation.x+=.36*Math.max(0,stride)
@@ -121,6 +126,12 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
    bones[8].rotation.x+=.25*stride
    bones[11].rotation.x-=.23*stride
    bones[12].rotation.x+=.23*stride
+   // The main duel clock pauses during the close-up. Use local
+   // seconds to keep weight moving through the feint and response.
+   const follow=beat(.33,.6,.62,.9)+beat(1.39,1.63,1.66,1.96)
+   const plant=beat(.08,.29,.31,.54)+beat(.84,1.17,1.2,1.46)+beat(1.77,2,2,2.29)
+   const amount=aerial&&i===0?.26:.82
+   transfer(bones,roles[i],amount*(i?follow:plant),amount*(i?plant:follow),amount*(recoil+.47*guard))
    feet[i](mix)
    actor.position.y+=lift
   }

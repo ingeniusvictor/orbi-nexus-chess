@@ -1,3 +1,4 @@
+import {transfer} from './footwork.js'
 import {anatomy,smoothWeights} from './anatomy.js'
 import {compression} from './ground.js'
 import {exchange} from './choreography.js'
@@ -51,12 +52,13 @@ export function rig(obj,key,pilot=false){
    if(seed)legs=(1-fade(y,.345,.049))*fade(u,.029,.023)
    if(shape)legs=shape.leg
    let knee=fade(y,seed?.193:fit.knee,articulated?.045:.047)
-   w[a+2]=rem*legs*knee;w[a+3]=rem*legs*(1-knee)
+   const legBase=id[1]==='q'?(d<.004?3:7):a
+   w[legBase+2]=rem*legs*knee;w[legBase+3]=rem*legs*(1-knee)
    w[1]=rem*(1-legs)*fade(y,hip+.055,.09);w[0]=rem*(1-legs)-w[1]
    {
-    const foot=a===3?11:12,hand=a===3?13:14
-    w[foot]=w[a+3]*(1-fade(y,seed?.082:.078,.027))
-    w[a+3]-=w[foot]
+    const foot=legBase===3?11:12,hand=a===3?13:14
+    w[foot]=w[legBase+3]*(1-fade(y,seed?.082:.078,.027))
+    w[legBase+3]-=w[foot]
     w[hand]=(id[1]==="p"&&x>0&&!seed?.18:1)*w[a+1]*(shape?.hand??(1-fade(y,seed?.327:fit.wrist,.024)))
     w[a+1]-=w[hand]
    }
@@ -88,7 +90,7 @@ export function rig(obj,key,pilot=false){
    bone(side+'Shin',b+2,s*.139,.19,s<0?-.12:.025)
   }else{
    const [kx,kz]=fit.joint(s,false)
-   bone(side+'Thigh',0,s*.09,hip,z);bone(side+'Shin',b+2,articulated?s*.14:kx,fit.knee,articulated?z:kz)
+   bone(side+'Thigh',0,s*(id[1]==='q'?.052:.09),hip,id[1]==='q'?s*.052:z);bone(side+'Shin',b+2,articulated?s*.14:kx,fit.knee,articulated?z:kz)
   }
  }
  {
@@ -104,6 +106,7 @@ export function rig(obj,key,pilot=false){
  return (t,attack,action='duel',seconds=0,opponent=null,fall=false)=>{
   // Reset every secondary axis before sampling. Pivot angles must never
   // accumulate when the same frame is sampled twice.
+  bones[0].rotation.set(0,0,0)
   bones[5].rotation.z=bones[9].rotation.z=0
   const persona=character(id,t,action,seconds)
   const combat=action==='duel'||action==='counter'
@@ -240,6 +243,18 @@ export function rig(obj,key,pilot=false){
     bones[6].rotation.x+=1.22*p.leap+.46*p.reset
     bones[9].rotation.x+=.31*p.leap-.21*p.reset
     bones[10].rotation.x+=.84*p.leap+.4*p.reset
+   }
+  }
+  if(!articulated&&combat&&opponent){
+   const pulse=(a,b,c)=>ramp(a,b)-ramp(b,c)
+   if(action==='counter'){
+    const p=opponent
+    transfer(bones,id[1],attack?p.catchArm:p.wind,attack?p.rebound:p.drive,p.reset)
+   }else{
+    const advance=pulse(.105,.207,.298)+.62*pulse(.35,.421,.49)
+    const recover=pulse(.213,.31,.397)+.78*pulse(.515,.586,.702)
+    transfer(bones,id[1],attack?advance:recover,attack?recover:advance,
+      pulse(.292,.374,.454)+.63*pulse(.47,.53,.605))
    }
   }
  }

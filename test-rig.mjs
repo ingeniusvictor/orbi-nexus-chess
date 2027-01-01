@@ -76,6 +76,27 @@ for(const key of Object.keys(labels)){
   arms.forEach((id,i)=>assert(Math.max(...frames.map(f=>f[i].angleTo(frames[0][i])))>.25,key+' arm '+id))
  }
  for(const attack of [true,false]){
+ // Sample actual boot surfaces relative to the pelvis, excluding body sway.
+ const boots=[[],[]]
+ const attrs=mesh.geometry.attributes
+ for(let i=0;i<a.count;i++){
+  if(attrs.position.getY(i)>.1)continue
+  const side=key[1]==='q'?Number(attrs.position.getZ(i)>.004):attrs.skinIndex.getX(i)-11
+  if(boots[side])boots[side].push(i)
+ }
+ const gait=[.08,.207,.31,.421,.586].map(t=>{
+  pose(t,attack,'duel',0,'n')
+  parent.updateMatrixWorld(true)
+  return boots.map(ids=>{
+   const center=new T.Vector3()
+   for(const i of ids)center.add(mesh.getVertexPosition(i,pt))
+   return mesh.skeleton.bones[0].worldToLocal(center.divideScalar(ids.length))
+  })
+ })
+ for(const side of [0,1]){
+  const travel=Math.max(...gait.map(frame=>frame[side].distanceTo(gait[0][side])))
+  assert(boots[side].length>10&&travel>(key[1]==="q"?.10:.045),key+" boot "+side+" travel "+travel)
+ }
  pose(attack?.49:.65,attack,'duel',0,'n');parent.updateMatrixWorld(true)
  let count=0
  for(let i=0;i<a.count;i++){

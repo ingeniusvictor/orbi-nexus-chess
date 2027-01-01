@@ -1,10 +1,11 @@
+import {transfer} from './footwork.js'
 import * as T from 'three'
 import {fx} from './fx.js'
 const V=(...p)=>new T.Vector3(...p)
 const ease=T.MathUtils.smoothstep
 const up=V(0,1,0)
 export const arrivals=[1.29,1.48,1.67]
-export function refraction(group,actors,rigs,feet,make,colors,side,reverse){
+export function refraction(group,actors,rigs,feet,make,colors,side,reverse,roles){
  const [l,r]=actors,[a,b]=rigs
  const dir=reverse?-side:side
  const all=[]
@@ -49,6 +50,8 @@ export function refraction(group,actors,rigs,feet,make,colors,side,reverse){
   r.position.x-=.4*thrust;r.rotation.z+=.14*thrust
   b[1].rotation.y-=.48*thrust;b[3].rotation.x-=.93*thrust
   b[2].rotation.y+=dir*.47*slip
+  transfer(a,"b",.54*arc,.68*cast,.49*slip)
+  transfer(b,roles[1],thrust,pulse(1.28,1.52,1.66,2.04),.75*cast)
   let gap=Infinity
   const hand=local(b[4],V(0,-.12,.07))
   miss.visible=thrust>0
