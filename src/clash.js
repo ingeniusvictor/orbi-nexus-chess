@@ -1,3 +1,4 @@
+import {refraction} from './prism.js'
 import {flyBy} from './vault.js'
 import {undercut,footSweep,lowStance} from './undercut.js'
 import * as T from 'three'
@@ -26,6 +27,7 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
   const o=new T.Mesh(geometry,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}))
   o.owned=true;o.visible=false;group.add(o);return o
  }
+ if(roles[0]==="b")return refraction(group,actors,rigs,feet,make,colors,side,reverse)
  const shield=make(new T.RingGeometry(.205,.226,8))
  const core=make(new T.OctahedronGeometry(.088))
  const shock=make(new T.RingGeometry(.94,1,40))

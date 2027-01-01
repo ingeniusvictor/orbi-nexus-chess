@@ -1,3 +1,4 @@
+import {arrivals} from './prism.js'
 import {undercut} from './undercut.js'
 import {MathUtils,Vector3} from 'three'
 
@@ -13,7 +14,8 @@ export function wearTrack({pilot,pivot,melee,role,defender,hold}){
  }else{
   if(!pivot&&!'nbq'.includes(role))hit(left,2776+2120*.445,.55,0)
   if(melee){
-   if(role==='n'&&defender)hit(right,4896+1480,.28,.82)
+   if(role==='b'&&defender)arrivals.forEach((time,i)=>hit(right,4896+time*1000,.29,i===1?.48:.12))
+   else if(role==='n'&&defender)hit(right,4896+1480,.28,.82)
    else if(undercut(role,defender))hit(right,4896+(pivot?710:1480),.68,.17)
    else{
    hit(pivot?left:right,4896+710,.75,.14)

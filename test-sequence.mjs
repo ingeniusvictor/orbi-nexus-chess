@@ -144,3 +144,14 @@ for(const pivot of [false,true]){
  assert.equal(aerial(6700).left.length(),0)
  assert.equal(aerial(6700).right.y,.82)
 }
+for(const pivot of [false,true]){
+ const prism=wearTrack({role:'b',defender:'r',melee:true,pivot})
+ let previous=0
+ for(const ms of [6186,6376,6566]){
+  const {left,right}=prism(ms+160)
+  assert.equal(left.length(),0)
+  assert.ok(right.x>previous)
+  previous=right.x
+ }
+ assert.equal(prism(6185).right.length(),0)
+}

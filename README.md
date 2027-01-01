@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.39
+# ORBI Nexus Chess · 0.40
 
+Los alfiles abren el intercambio con un paso diagonal y tres impactos de luz o sombra que alcanzan al rival desde distintos ángulos.
 KINETRIX y Fracture Rider esquivan por el aire y golpean por detrás en los duelos generales entre guardianes articulados. Al repetir el cruce invierten el recorrido. KINETRIX contra Null Seed conserva su secuencia propia.
 En las cinemáticas de peón contra torre o rey, la esquiva rasante evita el golpe alto y el peón ataca la pierna de apoyo. El rey solo se enfrenta como defensor en la Arena.
 En las cinemáticas, los choques de guardia y las presas dejan marcas de energía en ambos combatientes según los contactos recibidos. El desgaste es visual y se reinicia en cada duelo.
