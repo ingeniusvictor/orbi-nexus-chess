@@ -132,7 +132,7 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
    if(s===.71||s===1.48){
     const low=a[1]==='p'&&'rk'.includes(b[1])
     const aerial='nb'.includes(a[1])
-    assert.equal(index,Number((s===1.48)!==(aerial?true:low?!reverse:reverse)))
+    assert.equal(index,Number((s===1.48)!==(aerial||a[1]==='r'?true:low?!reverse:reverse)))
     assert.equal(evade,(aerial||low)&&index===1)
     if(evade)assert.ok(gap>.32,a+b+' clearance '+gap)
     else assert.ok(gap<.00001)
@@ -172,3 +172,11 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
  }
 }
 console.log(pairs,'variantes de intercambio con escudo proyectado OK')
+import {bastion} from './src/bastion.js'
+const distance=role=>{
+ const tower=bastion(geo=>new T.Mesh(geo),0x88ffff,role,false)
+ const defender=new T.Group()
+ tower.pose(1.72,1,defender,Array.from({length:11},()=>new T.Bone()))
+ return defender.position.x
+}
+assert.ok(distance('p')>distance('q')&&distance('q')>distance('r'))

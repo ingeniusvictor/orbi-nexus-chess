@@ -1,3 +1,4 @@
+import {bastion} from './bastion.js'
 import {refraction} from './prism.js'
 import {flyBy} from './vault.js'
 import {undercut,footSweep,lowStance} from './undercut.js'
@@ -28,6 +29,8 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
   o.owned=true;o.visible=false;group.add(o);return o
  }
  if(roles[0]==="b")return refraction(group,actors,rigs,feet,make,colors,side,reverse)
+ const tower=roles[0]==='r'&&roles[1]?bastion(make,colors[0],roles[1],reverse):null
+ if(tower)reverse=true
  const shield=make(new T.RingGeometry(.205,.226,8))
  const core=make(new T.OctahedronGeometry(.088))
  const shock=make(new T.RingGeometry(.94,1,40))
@@ -35,7 +38,7 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
  let sounds=0
  return (s,cam)=>{
   shield.visible=core.visible=shock.visible=false
-  if(s===undefined)return
+  if(s===undefined){tower?.draw();return}
   const beat=(a,b,c,d)=>ease(s,a,b)-ease(s,c,d)
   const mix=beat(0,.38,1.79,2.3)
   const feint=beat(.06,.29,.29,.51)
@@ -100,6 +103,7 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
      break
    }
    if(low)lowStance(i,actor,bones,move)
+   if(tower)lift+=tower.pose(s,i,actor,bones)
    feet[i](mix)
    actor.position.y+=lift
   }
@@ -113,8 +117,9 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
   // The projected shield meets the gauntlet at full extension even for
   // mismatched arm lengths. Neither skeleton is scaled.
   if(!evade)pad.lerp(fist,strike)
+  tower?.draw(s,pad)
   shield.position.copy(pad);shield.rotation.set(0,.98*dir,s*.7)
-  shield.scale.setScalar(guard);shield.visible=!evade&&guard>0
+  shield.scale.setScalar(guard);shield.visible=!evade&&guard>0&&!(tower&&index===1)
   shield.material.color.set(colors[1-index])
   core.position.copy(fist);core.scale.setScalar(strike);core.visible=strike>0
   core.material.color.set(colors[index])
@@ -125,8 +130,8 @@ export function clash(group,left,right,colors,reverse,roles=[],side=1){
   }
   while(sounds<2&&s>=impacts[sounds]){if(!(low||aerial)||sounds===Number(reverse))fx(low||sounds?'impact':'step',dir*.15);sounds++}
   const q=cam.quaternion.clone()
-  cam.position.lerp(group.localToWorld(V(-.54+change,aerial?2.03:1.05+.22*change,(aerial?5.95:4.21-.24*strike)*Math.max(1,1.32/cam.aspect))),mix)
+  cam.position.lerp(group.localToWorld(V(-.54+change,aerial?2.03:1.05+.22*change,(aerial?5.95:tower?5.3:4.21-.24*strike)*Math.max(1,1.32/cam.aspect))),mix)
   cam.lookAt(group.localToWorld(V(aerial?.19:0,aerial?1.09:low?.83-.21*move.sweep:.8,0)));cam.quaternion.slerp(q,1-mix)
-  return {gap:fist.distanceTo(evade?group.worldToLocal(def[2].getWorldPosition(V())):pad),index,evade,title:aerial?(evade?'Salto orbital':s<1.74?'Golpe por la espalda':'Retorno cinético'):low?(evade?'Esquiva rasante':'Golpe al apoyo'):null}
+  return {gap:fist.distanceTo(evade?group.worldToLocal(def[2].getWorldPosition(V())):pad),index,evade,title:tower?(s<1.075?'Bastión de plasma':side>0?'Ariete de plasma':'Ariete de colapso'):aerial?(evade?'Salto orbital':s<1.74?'Golpe por la espalda':'Retorno cinético'):low?(evade?'Esquiva rasante':'Golpe al apoyo'):null}
  }
 }

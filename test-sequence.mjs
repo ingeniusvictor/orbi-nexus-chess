@@ -155,3 +155,8 @@ for(const pivot of [false,true]){
  }
  assert.equal(prism(6185).right.length(),0)
 }
+for(const pivot of [false,true]){
+ const tower=wearTrack({role:'r',defender:'p',melee:true,pivot})
+ assert.equal(tower(6100).right.length(),0)
+ assert.equal(tower(6800).right.y,.56)
+}

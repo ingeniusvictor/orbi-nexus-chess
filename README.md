@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.41
+# ORBI Nexus Chess · 0.42
 
+Las torres bloquean con un bastión de plasma y embisten. La distancia de retroceso depende de la pieza que recibe el impacto.
 QUANTUM blanca ya tiene tótem y guardiana propios. Sus órbitas doradas y su núcleo turquesa distinguen las dos formas de sus contrapartes Null. La articulación se genera al cargar el juego.
 Los alfiles abren el intercambio con un paso diagonal y tres impactos de luz o sombra que alcanzan al rival desde distintos ángulos.
 KINETRIX y Fracture Rider esquivan por el aire y golpean por detrás en los duelos generales entre guardianes articulados. Al repetir el cruce invierten el recorrido. KINETRIX contra Null Seed conserva su secuencia propia.

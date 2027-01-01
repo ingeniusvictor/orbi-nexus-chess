@@ -14,7 +14,10 @@ export function wearTrack({pilot,pivot,melee,role,defender,hold}){
  }else{
   if(!pivot&&!'nbq'.includes(role))hit(left,2776+2120*.445,.55,0)
   if(melee){
-   if(role==='b'&&defender)arrivals.forEach((time,i)=>hit(right,4896+time*1000,.29,i===1?.48:.12))
+   if(role==='r'&&defender){
+    hit(left,4896+710,.39,0)
+    hit(right,4896+1480,.58,.56)
+   }else if(role==='b'&&defender)arrivals.forEach((time,i)=>hit(right,4896+time*1000,.29,i===1?.48:.12))
    else if(role==='n'&&defender)hit(right,4896+1480,.28,.82)
    else if(undercut(role,defender))hit(right,4896+(pivot?710:1480),.68,.17)
    else{
