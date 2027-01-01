@@ -1,3 +1,4 @@
+import {wearTrack} from './wear.js'
 import {plates} from './plates.js'
 import {finisher} from './finisher.js'
 import {grip,holds} from './grip.js'
@@ -329,7 +330,7 @@ function film(ms,slow,paint,portraits,pilot,fall){
 }
 const pivots=new Set()
 async function fight(a,b,target,slow=false){
-let impact,breakup
+let impact,breakup,scars
 try{
 $('tip').textContent='Materializando guardianes…'
 
@@ -370,6 +371,8 @@ const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
 const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]]):null
 const bind=melee?grip(duel,l,r,a,b[1]):null
 const finishMove=melee?finisher(l,r,a):null
+if(portraits&&l.pose)scars=dissolve(l,elements[b][1],energy,b[1])
+const wear=wearTrack({pilot,pivot,melee,role:a[1],hold:bind})
 let landed=false,parried=false
 await film(pilot?duration:fast?1200:melee?clashDuration:fall?9600:portraits?9000:5400,slow,({t,index,u:shotTime,counterTime,s,clash:beat},elapsedMs)=>{
 const inClash=s!==undefined
@@ -393,7 +396,9 @@ ribbons(sceneTime,l,r)
 const landing=fall?.(t,cam)
 if(landing&&landing.elapsed>=0&&!landed){landed=true;fx('impact',.34)}
 const damageAge=pilot?(inClash?s-3.68:t<.76?-1:2):(elapsedMs-6573.6-(melee?clashDuration-9600:0))/1000
-breakup?.paint(inClash?.56+.215*beats(s).fade:(landing?.fade??t),damageAge)
+const marks=wear(elapsedMs)
+scars?.paint(-1,-1,marks.left)
+breakup?.paint(inClash?.56+.215*beats(s).fade:(landing?.fade??t),damageAge,marks.right)
 awaken(sceneTime,l,r);power(sceneTime,l,r)
 pilot?.(s,cam)
 armor?.(damageAge)
@@ -424,7 +429,7 @@ sparks.forEach((p,i)=>{p.visible=!pilot;p.position.set(.44+hit*Math.sin(i*23)*1.
 },portraits,pilot,fall)
 
 } catch(error){console.error(error);$('info').textContent='Error de duelo'} finally{
-cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose();breakup?.dispose()
+cinema=null;$('orbitTools').hidden=true;$('film').hidden=true;stage.classList.remove('cinematic');impact?.dispose();breakup?.dispose();scars?.dispose()
 duel.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose()})
 scene.children.forEach(o=>{if(o.isSprite)o.visible=true});clear(duel);pieces.visible=marks.visible=true;camera()}}
 let computer=()=>ai!=2&&game.turn()!=human&&!game.isGameOver()

@@ -95,19 +95,37 @@ export function counter(group,attacker,defender,color,enemy,id,pivot=false){
 // retain their animated pose while the luminous front passes through them.
 export function dissolve(actor,color,core=color,role='p'){
  const centers=[new T.Vector3(9,9,9),new T.Vector3(9,9,9)],clock={value:-1}
+ const wear={value:new T.Vector3()}
  const fracture={value:0},plasma={value:new T.Color(core)}
  const materials=[],front={value:-2},tint={value:new T.Color(color)}
  actor.traverse(m=>{
   if(!m.isMesh||!m.material?.isMeshStandardMaterial)return
   const mat=m.material=m.material.clone()
   materials.push(mat)
-  mat.customProgramCacheKey=()=> 'orbi-breakup-v4'
+  mat.customProgramCacheKey=()=> 'orbi-breakup-v5'
   mat.onBeforeCompile=s=>{
+   s.uniforms.wearState=wear
    s.uniforms.plateCenters={value:centers};s.uniforms.damageAge=clock
    s.uniforms.breakType={value:"pnbrkq".indexOf(role)};s.uniforms.fracture=fracture;s.uniforms.plasmaTint=plasma
    s.uniforms.cutHeight=front;s.uniforms.cutTint=tint
    s.vertexShader='varying vec3 shellPoint;varying vec3 arenaPoint;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nshellPoint=position;arenaPoint=(modelMatrix*vec4(transformed,1.)).xyz;')
-   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform vec3 plateCenters[2];uniform float damageAge;uniform int breakType;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='varying vec3 shellPoint;varying vec3 arenaPoint;uniform vec3 wearState;uniform vec3 plateCenters[2];uniform float damageAge;uniform int breakType;uniform vec3 plasmaTint;uniform float fracture;uniform float cutHeight;uniform vec3 cutTint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    // Rest-space scars stay attached to the moving armour. The initial
+    // heat fades, but each scar survives until the end of this duel.
+    if(wearState.x+wearState.y>0.){
+     vec2 uvScar=vec2(shellPoint.x+.22*shellPoint.z,shellPoint.y);
+     for(int j=0;j<2;j++){
+      float force=j==0?wearState.x:wearState.y;
+      vec2 d=uvScar-(j==0?vec2(.19,.56):vec2(-.04,.62));
+      float radius=length(d);
+      float angle=atan(d.y,d.x+.000001);
+      float edge=abs(sin(angle*3.+radius*12.+.38*sin(radius*120.)))*radius;
+      float zone=1.-smoothstep(force*.20,force*.31+.001,radius);
+      float split=1.-smoothstep(.001,.009,edge);
+      outgoingLight*=1.-zone*force*.63;
+      outgoingLight+=plasmaTint*zone*split*force*(1.7+3.*wearState.z);
+     }
+    }
     // Bind the fissures to rest coordinates so they bend with the armour.
     if(fracture>0.){
      vec2 delta=vec2(shellPoint.x+.38*shellPoint.z,shellPoint.y-.57);
@@ -144,10 +162,12 @@ export function dissolve(actor,color,core=color,role='p'){
     #include <opaque_fragment>`)
   }
  })
- return {centers,active:materials.length>0,paint(t,age=(t-.518)*4){
+ return {centers,active:materials.length>0,paint(t,age=(t-.518)*4,marks){
+  if(marks)wear.value.copy(marks)
+  else wear.value.setScalar(0)
   clock.value=age
   fracture.value=ease(age,0,.28)
-  front.value=-.22+2.84*ease(t,.57,.765)
+  front.value=t<0?-100:-.22+2.84*ease(t,.57,.765)
   actor.visible=t<.765
  },dispose(){for(const m of materials)m.dispose()}}
 }

@@ -1,5 +1,6 @@
-# ORBI Nexus Chess · 0.36
+# ORBI Nexus Chess · 0.37
 
+En las cinemáticas, los choques de guardia y las presas dejan marcas de energía en ambos combatientes según los contactos recibidos. El desgaste es visual y se reinicia en cada duelo.
 En las capturas cinematográficas, dos placas se forman sobre los hombros del defensor a partir de su malla animada. Se desprenden con la textura original y dejan una marca de energía sin modificar el GLB.
 Los remates generales combinan seis movimientos por tipo de pieza con fracturas direccionales y respuesta corporal según la altura del defensor.
 Cada pieza tiene una entrada al choque propia. En duelos entre guardianes articulados, reyes, torres y Null QUANTUM pueden sujetar al defensor antes de la caída.

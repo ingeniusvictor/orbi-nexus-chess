@@ -109,3 +109,25 @@ import {rupture} from './src/rupture.js'
  assert.equal(chips.visible,false)
  console.log('Ruptura · pausa, trayectoria y rebote OK')
 }
+
+import {wearTrack} from './src/wear.js'
+for(const role of 'pnbqrk')for(const pivot of [false,true]){
+ const wear=wearTrack({role,pivot,melee:true,hold:'krq'.includes(role)})
+ assert.equal(wear(0).left.length(),0)
+ assert.equal(wear(4100).left.x===0,pivot||'nbq'.includes(role))
+ assert.equal(wear(5900).right.x===0,pivot)
+ assert.ok(wear(6700).left.x>0&&wear(6700).right.x>0)
+ const before=wear(7000).right.clone()
+ const later=wear(8650).right.clone()
+ assert.equal(later.y>before.y,'krq'.includes(role))
+ assert.ok(later.z<.01||'krq'.includes(role))
+ assert.deepEqual(wear(7000).right,before)
+ assert.equal(wear(0).right.length(),0)
+}
+const track=wearTrack({pilot:true})
+assert.equal(track(3630).right.length(),0)
+assert.ok(track(4100).right.x>.9)
+assert.equal(track(4615).left.length(),0)
+assert.ok(track(5200).left.y>.6)
+assert.equal(track(0).left.length(),0)
+console.log('Desgaste · esquivas, impactos, presas, pausa y reinicio OK')
