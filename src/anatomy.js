@@ -20,6 +20,17 @@ export function anatomy(id){
   let leg=(1-gate(y,hip,.077))*gate(u,role==='q'?.009:.024,.028)
   leg*=1-gate(u,shin,.063)
   if(cape)leg*=gate(z,depth-(role==='k'?.129:.144),.06)
+  // Both queens were sculpted with the right palm up and left arm down.
+  // Below the raised elbow the trailing blades belong to the costume.
+  if(role==='q'){
+   const up=x<0
+   const palm=up?gate(z,.073,.017)*gate(y,.61,.03)*gate(u,.082,.021)*(1-gate(y,.735,.018)):0
+   const outer=gate(u,.096+Math.min(.052,Math.max(0,.77-y)*.24),.016)
+   const arm=Math.max(palm,outer*gate(y,up?.631:.451,.012)*
+    (1-gate(y,.818,.045))*gate(z,up?-.078:-.105,.021))
+   const elbow=up?gate(z,.007,.043)*(1-gate(y,.719,.039)):1-gate(y,.654,.041)
+   return {leg,arm,elbow,hand:up?gate(z,.098,.026):1-gate(y,.548,.025)}
+  }
   let arm=gate(u,edge+Math.max(0,sy-y)*.106,.039)
   arm*=gate(y,wrist-.096,.062)*(1-gate(y,sy+.052,.056))
   if(id==='bb'&&x>0)arm*=gate(y,.485,.095)

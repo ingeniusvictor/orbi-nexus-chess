@@ -43,6 +43,29 @@ for(const key of Object.keys(labels)){
   assert(moved>20,key+' '+joint.name+' displaced '+moved+' vertices')
  }
  parent.updateMatrixWorld(true)
+ if(key[1]==='q'){
+  // Track sculpted palm vertices in chest space, independent of bone names.
+  for(const side of [-1,1]){
+   const ids=[]
+   for(let i=0;i<a.count;i++){
+    const x=side*pos[i*3],y=pos[i*3+1],z=pos[i*3+2]
+    if(side<0?x>.119&&z>.127&&y>.63&&y<.715:x>.158&&x<.193&&y>.475&&y<.52&&z>-.065&&z<-.023)ids.push(i)
+   }
+   assert(ids.length>10)
+   for(const attack of [true,false]){
+    const path=[.12,.35,.5,.56].map(t=>{
+     pose(t,attack,'duel',0,'n')
+     parent.updateMatrixWorld(true)
+     const center=new T.Vector3()
+     for(const i of ids)center.add(mesh.getVertexPosition(i,pt))
+     return mesh.skeleton.bones[1].worldToLocal(center.divideScalar(ids.length))
+    })
+    const distance=path[1].distanceTo(path[2])
+    assert(distance>(side<0?.13:.075),key+" palm travel "+distance)
+    assert(path[0].distanceTo(path[2])>.10)
+   }
+  }
+ }
  if(['wn','bq','wq'].includes(key)){
   const opponent=key==='wn'?'q':'n'
   const arms=[3,4,7,8]

@@ -57,7 +57,7 @@ export function rig(obj,key,pilot=false){
     const foot=a===3?11:12,hand=a===3?13:14
     w[foot]=w[a+3]*(1-fade(y,seed?.082:.078,.027))
     w[a+3]-=w[foot]
-    w[hand]=(id[1]==="p"&&x>0&&!seed?.18:1)*w[a+1]*(1-fade(y,seed?.327:fit.wrist,.024))
+    w[hand]=(id[1]==="p"&&x>0&&!seed?.18:1)*w[a+1]*(shape?.hand??(1-fade(y,seed?.327:fit.wrist,.024)))
     w[a+1]-=w[hand]
    }
    const top=w.map((_,j)=>j).sort((a,b)=>w[b]-w[a]).slice(0,4)
@@ -79,7 +79,10 @@ export function rig(obj,key,pilot=false){
  bone('Hips',-1,0,hip,z);bone('Spine',0,0,hip+.07,z);bone('Head',1,0,neck,z)
  for(const s of [-1,1]){
   let side=s<0?'R':'L',b=bones.length
-  bone(side+'Arm',1,s*sx,sy,z);bone(side+'Elbow',b,s*(sx+.062),ey,z)
+  if(id[1]==='q'){
+   bone(side+'Arm',1,s*.102,.782,-.035)
+   bone(side+'Elbow',b,s*.152,s<0?.665:.654,s<0?-.012:-.046)
+  }else{bone(side+'Arm',1,s*sx,sy,z);bone(side+'Elbow',b,s*(sx+.062),ey,z)}
   if(articulated&&id==='bp'){
    bone(side+'Thigh',0,s*.106,.35,s<0?-.116:.018)
    bone(side+'Shin',b+2,s*.139,.19,s<0?-.12:.025)
@@ -91,7 +94,10 @@ export function rig(obj,key,pilot=false){
  {
   const seed=articulated&&id==='bp'
   for(const s of [-1,1])bone(s<0?'RFoot':'LFoot',s<0?6:10,s*(seed?.146:articulated?.215:s*fit.joint(s,true)[0]),.078,seed?(s<0?-.195:.018):articulated?-.018:fit.joint(s,true)[1])
-  for(const s of [-1,1])bone(s<0?'RHand':'LHand',s<0?4:8,s*(seed?.284:articulated?.24:sx+.094),seed?.327:articulated?.48:fit.wrist,seed?(s<0?-.177:.14):articulated?.105:z+.075)
+  if(id[1]==='q'){
+   bone('RHand',4,-.157,.66,.098)
+   bone('LHand',8,.164,.548,-.028)
+  }else for(const s of [-1,1])bone(s<0?'RHand':'LHand',s<0?4:8,s*(seed?.284:articulated?.24:sx+.094),seed?.327:articulated?.48:fit.wrist,seed?(s<0?-.177:.14):articulated?.105:z+.075)
  }
  skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
  src.parent.add(skin);src.removeFromParent()
@@ -184,6 +190,17 @@ export function rig(obj,key,pilot=false){
    bones[12].rotation.set(-.58*(bones[9].rotation.x+bones[10].rotation.x),0,0)
    bones[13].rotation.set(-.23*guard+.16*push,0,.09*shift)
    bones[14].rotation.set(.13*guard-.15*push,0,0)
+  }
+  if(id[1]==='q'&&action==='duel'&&opponent){
+   // The forearm already points forward at rest. Extend from the elbow
+   // as the shoulder rises so the palm stays directed at the opponent.
+   const lift=ramp(.19,.35)-ramp(.36,.48)
+   const cast=ramp(.36,.505)-ramp(.53,.69)
+   bones[3].rotation.x=-.22*lift-.88*cast
+   bones[4].rotation.x=-.14*lift+.78*cast
+   bones[3].rotation.z-=.38*lift
+   bones[3].rotation.y=-.48*lift+.18*cast
+   bones[13].rotation.x+=.28*lift-.32*cast
   }
   if(fall&&!attack){
    // Shoulder takes the hit, neck follows, then the supporting knee folds.
