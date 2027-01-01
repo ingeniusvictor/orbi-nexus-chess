@@ -369,7 +369,7 @@ if(portraits&&labels[b]&&!custom[b+'g'])breakup=dissolve(r,energy,elements[b][1]
 const armor=breakup?.active?plates(duel,r,elements[b][1],breakup):null
 const debris=breakup?.active?rupture(duel,r,elements[b][1]):null
 const fall=exchange&&r.pose&&breakup?.active?knockdown(duel,r,b[1]):null
-const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]]):null
+const melee=fall&&l.pose?clash(duel,l,r,[energy,elements[b][1]],pivot,[a[1],b[1]],a==='wn'?1:-1):null
 const bind=melee?grip(duel,l,r,a,b[1]):null
 const finishMove=melee?finisher(l,r,a):null
 if(portraits&&l.pose)scars=dissolve(l,elements[b][1],energy,b[1])

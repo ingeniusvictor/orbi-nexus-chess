@@ -113,7 +113,7 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
   const group=new T.Group(),cam=new T.PerspectiveCamera()
   group.rotation.y=reverse?Math.PI:0
   group.add(left.actor,right.actor)
-  const play=clash(group,left.actor,right.actor,[0x33ffaa,0xff44ff],reverse,[a[1],b[1]])
+  const play=clash(group,left.actor,right.actor,[0x33ffaa,0xff44ff],reverse,[a[1],b[1]],a==='wn'?1:-1)
   for(const s of [0,.25,.71,1.075,1.48,1.8,2.3]){
    for(const [i,f] of [left,right].entries()){
     f.actor.position.set(i?.85:-.94,.03,0)
@@ -122,10 +122,17 @@ for(const [a,left] of Object.entries(fighters))for(const [b,right] of Object.ent
    }
    const {gap,index,evade}=play(s,cam)
    assert.ok(Number.isFinite(gap))
+   if(a[1]==='n'){
+    const p=left.actor.position,q=right.actor.position
+    if(s===.71)assert.ok(p.y>.45&&Math.abs(p.z)>.6)
+    if(s===1.48)assert.ok(p.x>q.x+.8)
+    if(s===2.3)assert.ok(p.x<q.x&&Math.abs(p.z)<.001)
+   }
    if(s===.71||s===1.48){
     const low=a[1]==='p'&&'rk'.includes(b[1])
-    assert.equal(index,Number((s===1.48)!==(low?!reverse:reverse)))
-    assert.equal(evade,low&&index===1)
+    const aerial=a[1]==='n'
+    assert.equal(index,Number((s===1.48)!==(aerial?true:low?!reverse:reverse)))
+    assert.equal(evade,(aerial||low)&&index===1)
     if(evade)assert.ok(gap>.32,a+b+' clearance '+gap)
     else assert.ok(gap<.00001)
    }

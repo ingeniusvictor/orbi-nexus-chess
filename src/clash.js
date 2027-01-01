@@ -1,3 +1,4 @@
+import {flyBy} from './vault.js'
 import {undercut,footSweep,lowStance} from './undercut.js'
 import * as T from 'three'
 import {aimChain,groundFeet} from './breakthrough.js'
@@ -13,7 +14,9 @@ export function clashTime(u){
  if(local>=0&&local<=2300)frame.clash=local/1000
  return frame
 }
-export function clash(group,left,right,colors,reverse,roles=[]){
+export function clash(group,left,right,colors,reverse,roles=[],side=1){
+ const aerial=roles[0]==='n'&&!!roles[1]
+ if(aerial){side*=reverse?-1:1;reverse=true}
  const low=undercut(...roles)
  reverse=low?!reverse:!!reverse
  const actors=[left,right]
@@ -36,7 +39,7 @@ export function clash(group,left,right,colors,reverse,roles=[]){
   const feint=beat(.06,.29,.29,.51)
   const change=ease(s,.91,1.18)
   const index=Number((s>1.075)!==reverse)
-  const evade=low&&index===1
+  const evade=(aerial||low)&&index===1
   const move=low?footSweep(s,!reverse):null
   const strike=beat(.44,.71,.78,1.06)+beat(1.1,1.48,1.57,1.94)
   const recoil=beat(.71,.82,.83,1.1)+beat(1.48,1.61,1.65,2.08)
@@ -45,7 +48,7 @@ export function clash(group,left,right,colors,reverse,roles=[]){
   for(let i=0;i<2;i++){
    const actor=actors[i],bones=rigs[i],dir=i?-1:1
    const weight=i===first?1-change:change
-   const hit=weight*strike,block=low?0:(1-weight)*guard,stun=low?0:(1-weight)*recoil
+   const hit=weight*strike,block=low||aerial?0:(1-weight)*guard,stun=low||aerial?0:(1-weight)*recoil
    const load=(i===first?feint:beat(.85,1.14,1.14,1.36))
    const step=beat(.02,.21,.21,.42)+beat(1.78,2.02,2.02,2.3)
    actor.position.x=T.MathUtils.lerp(actor.position.x,-dir*(.62-.176*hit+.15*stun+.085*load),mix)
@@ -68,7 +71,7 @@ export function clash(group,left,right,colors,reverse,roles=[]){
    let lift=0
    switch(roles[i]){
     case 'n':
-     lift=.29*drive
+     lift=aerial?0:.29*drive
      bones[5].rotation.x-=.82*drive;bones[6].rotation.x+=1.04*drive
      bones[10].rotation.x+=.71*drive;actor.rotation.y+=dir*.35*drive
      break
@@ -98,8 +101,9 @@ export function clash(group,left,right,colors,reverse,roles=[]){
    feet[i](mix)
    actor.position.y+=lift
   }
+  if(aerial)flyBy(s,side,actors,rigs,feet)
   const arm=rigs[index],def=rigs[1-index],dir=index?-1:1
-  const target=evade?group.localToWorld(V(-.56,1.19,-.1)):low?def[10].localToWorld(V(0,.04,.12)):def[7].localToWorld(V(0,-.07,.26))
+  const target=evade?group.localToWorld(V(-.56,1.19,-.1)):aerial?def[1].localToWorld(V(0,.08,-.18)):low?def[10].localToWorld(V(0,.04,.12)):def[7].localToWorld(V(0,-.07,.26))
   const tip={position:V(-.032,-.17,.075)}
   aimChain(arm[3],arm[4],tip,target,V(-.4,-1,.1),strike)
   const fist=group.worldToLocal(arm[4].localToWorld(tip.position.clone()))
@@ -117,10 +121,10 @@ export function clash(group,left,right,colors,reverse,roles=[]){
    shock.visible=true;shock.position.copy(pad);shock.rotation.y=.65*dir
    shock.scale.setScalar(.09+.41*age);shock.material.opacity=(1-age)**2
   }
-  while(sounds<2&&s>=impacts[sounds]){if(!low||sounds===Number(reverse))fx(low||sounds?'impact':'step',dir*.15);sounds++}
+  while(sounds<2&&s>=impacts[sounds]){if(!(low||aerial)||sounds===Number(reverse))fx(low||sounds?'impact':'step',dir*.15);sounds++}
   const q=cam.quaternion.clone()
-  cam.position.lerp(group.localToWorld(V(-.54+change,1.05+.22*change,(4.21-.24*strike)*Math.max(1,1.32/cam.aspect))),mix)
-  cam.lookAt(group.localToWorld(V(0,low?.83-.21*move.sweep:.8,0)));cam.quaternion.slerp(q,1-mix)
-  return {gap:fist.distanceTo(evade?group.worldToLocal(def[2].getWorldPosition(V())):pad),index,evade,title:low?(evade?'Esquiva rasante':'Golpe al apoyo'):null}
+  cam.position.lerp(group.localToWorld(V(-.54+change,aerial?2.03:1.05+.22*change,(aerial?5.95:4.21-.24*strike)*Math.max(1,1.32/cam.aspect))),mix)
+  cam.lookAt(group.localToWorld(V(aerial?.19:0,aerial?1.09:low?.83-.21*move.sweep:.8,0)));cam.quaternion.slerp(q,1-mix)
+  return {gap:fist.distanceTo(evade?group.worldToLocal(def[2].getWorldPosition(V())):pad),index,evade,title:aerial?(evade?'Salto orbital':s<1.74?'Golpe por la espalda':'Retorno cinético'):low?(evade?'Esquiva rasante':'Golpe al apoyo'):null}
  }
 }

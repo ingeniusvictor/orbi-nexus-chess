@@ -138,3 +138,9 @@ for(const defender of ['r','k'])for(const pivot of [true,false]){
  assert.equal(damage(6800).left.x,start.x)
  assert.equal(damage(6800).right.x,.68)
 }
+for(const pivot of [false,true]){
+ const aerial=wearTrack({role:'n',defender:'r',melee:true,pivot})
+ assert.equal(aerial(6300).right.length(),0)
+ assert.equal(aerial(6700).left.length(),0)
+ assert.equal(aerial(6700).right.y,.82)
+}
