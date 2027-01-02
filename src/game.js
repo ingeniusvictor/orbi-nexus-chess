@@ -143,7 +143,7 @@ if(overhead){cam.position.set(0,15.6,flipped?-.01:.01).multiplyScalar(Math.max(1
 cam.position.set(0,10.3,flipped?-10.7:10.7).multiplyScalar(Math.max(1.06,1.28/cam.aspect));cam.lookAt(0,0,flipped?-.4:.4)}
 new ResizeObserver(camera).observe(stage);camera()
 function load(key){
-return models[key]??=loader.loadAsync('/models/'+key+'.glb').catch(()=>{$('info').textContent='Error GLB · '+key;return null})}
+return models[key]??=loader.loadAsync('/models/'+key+'.glb'+(key.endsWith('g')?'?evo2=47':'')).catch(()=>{$('info').textContent='Error GLB · '+key;return null})}
 const heights={p:.62,r:.81,n:.87,b:.92,q:1.04,k:1.15}
 function body(key,data,pilot=false){
 let group=new T.Group(),c=key[0]=='w'?cyan:violet,ht=key[2]=='g'?stature[key[1]]:heights[key[1]];group.userData.height=ht

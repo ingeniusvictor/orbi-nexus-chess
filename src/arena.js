@@ -41,6 +41,7 @@ export function finish(m,side){
   mat.emissive.set(side==='w'?0x09485c:0x4d1263)
   mat.emissiveIntensity=.32
   mat.color.multiply(side==='w'?new T.Color(1.32,1.58,1.65):new T.Color(1.06,.8,1.24))
+  if(m.isSkinnedMesh&&side==="w")mat.color.setRGB(.85,.91,1)
   mat.envMapIntensity=side==='w'?1:.67
   finishes.set(src,mat)
  }

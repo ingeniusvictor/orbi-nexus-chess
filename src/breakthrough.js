@@ -93,10 +93,10 @@ export function breakthrough(group,l,r){
   const tuck=ease(s,3.84,4.17)-ease(s,4.38,4.72)
   const brace=ease(s,4.23,4.4)-ease(s,4.4,4.62)
   const settle=ease(s,4.4,4.73)
-  l.position.lerp(vec(-1.17-.15*feint+.71*punch-.23*stun+.74*flight-.095*recover,.03+.51*leap-.145*kick,.06+.095*punch+.16*leap),w)
-  r.position.lerp(vec(.77-.12*guard+.17*block-1.02*ram-.14*kick+.13*smash-.12*fall+.12*settle,.03+.34*ram,.05-.11*smash),w)
+  l.position.lerp(vec(-1.17-.15*feint+1.16*punch-.12*stun+.85*flight-.095*recover,.03+.51*leap-.145*kick,.06-.11*punch+.16*leap),w)
+  r.position.lerp(vec(.77-.12*guard+.17*block-1.32*ram-.14*kick+.13*smash-.12*fall+.12*settle,.03+.47*ram,.05-.11*smash),w)
   l.rotation.set(0,T.MathUtils.lerp(l.rotation.y,1.26+.24*punch+.29*flight-.36*load,w),-.15*leap+.07*stun,'ZXY')
-  r.rotation.set(0,T.MathUtils.lerp(r.rotation.y,-1.59-.25*guard-.34*ram+.41*smash,w),.14*ram-.46*smash-.99*fall+.11*bounce,'ZXY')
+  r.rotation.set(0,T.MathUtils.lerp(r.rotation.y,-1.59-.25*guard-.47*ram+.41*smash,w),.14*ram-.46*smash-.99*fall+.11*bounce,'ZXY')
   const stance=(bones,i,x,y=0,z=0)=>{
    const q=new T.Quaternion().setFromEuler(new T.Euler(x,y,z))
    bones[i].quaternion.slerp(q,w)
@@ -143,7 +143,7 @@ export function breakthrough(group,l,r){
    r.position.y+=.224*4*air*(1-air)+.048*bounce
   }
   // The contact point is fixed to the actual shield shoulder, not the camera.
-  const contact=B[7].localToWorld(vec(.036,-.078,.259))
+  const contact=B[7].localToWorld(vec(.036,-.078+.23*punch,.259+.12*punch))
   aimChain(A[3],A[4],A[13],contact,vec(-.5,-1,0),punch)
   aimChain(A[5],A[6],A[11],contact,vec(-.35,1,.2),kick)
   const local=group.worldToLocal(contact.clone())

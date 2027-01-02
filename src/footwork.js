@@ -1,6 +1,6 @@
 // Alternating support. The leading thigh lifts first, then the shin
 // swings through. Opposite shoulder and pelvis counter-rotate.
-const stride={q:1,n:.69,r:.64,k:.72,b:.85,p:.86}
+const stride={q:1,n:.69,r:.76,k:.72,b:.85,p:.86}
 export function transfer(b,role,lead,trail,settle){
  const gain=stride[role]??.75
  const a=lead*gain,c=trail*gain,d=settle*gain

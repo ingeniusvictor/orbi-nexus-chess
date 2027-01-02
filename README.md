@@ -1,4 +1,8 @@
-# ORBI Nexus Chess · 0.46
+# ORBI Nexus Chess · 0.47
+
+Los doce guardianes EVO2 incorporan 15 huesos en cada GLB. El juego anima cada copia en tiempo real. Los tótems se conservan. Los archivos anteriores siguen disponibles en el historial de la versión 0.46.
+
+## Historial anterior a EVO2
 
 Pasos alternos, apoyo de rodillas y rotación de pelvis en combate. Las botas de QUANTUM se distinguen por profundidad.
 Ambas reinas cuentan con codos y muñecas adaptados a su postura asimétrica. La prueba mide ambas palmas respecto al pecho.

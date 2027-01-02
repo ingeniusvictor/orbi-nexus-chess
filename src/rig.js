@@ -1,108 +1,17 @@
+import * as T from 'three'
 import {transfer} from './footwork.js'
-import {anatomy,smoothWeights} from './anatomy.js'
 import {compression} from './ground.js'
 import {exchange} from './choreography.js'
 import {character} from './personality.js'
-import * as T from 'three'
 export const labels={wq:'QUANTUM',wn:'KINETRIX',wp:'SEED',wk:'GAIA',wb:'Alfil ORBI',wr:'Torre ORBI',bn:'Fracture Rider',bp:'Null Seed',bk:'Null GAIA',bb:'Alfil Null',br:'Torre Null',bq:'Null QUANTUM'}
-// Hip, neck, shoulder half-span, shoulder and elbow heights, depth and arm travel.
-const profiles={
- wn:[.49,.78,.14,.72,.58,0,1],bn:[.47,.76,.15,.71,.62,.055,.32],
- wp:[.34,.58,.18,.54,.43,-.074,.58],bp:[.35,.59,.18,.54,.42,-.057,.58],
- wr:[.41,.81,.24,.74,.53,0,.45],br:[.41,.73,.24,.72,.54,0,.21],
- wb:[.51,.79,.13,.72,.61,-.06,.24],bb:[.48,.77,.15,.72,.59,.08,.25],
- wk:[.47,.73,.13,.66,.52,.13,0],bk:[.48,.69,.13,.65,.53,.05,0],wq:[.45,.74,.11,.69,.56,-.05,.1],bq:[.45,.74,.11,.69,.56,-.05,.1]
-}
 const fade=(v,m,r)=>{let t=T.MathUtils.clamp(.5+(v-m)/(2*r),0,1);return t*t*(3-2*t)}
-const cache=new Map()
+const ranges={q:.87,n:.93,k:.68,p:.75,b:.83,r:.64}
 export function rig(obj,key,pilot=false){
- const id=key.slice(0,2),src=obj.getObjectByProperty('isMesh',true)
- if(!profiles[id]||!src||src.isSkinnedMesh)return null
- const [hip,neck,sx,sy,ey,z,originalTravel]=profiles[id]
- const fit=anatomy(id)
- const travel=pilot?originalTravel:fit.travel
+ const id=key.slice(0,2),skin=obj.getObjectByProperty('isSkinnedMesh',true)
+ if(!labels[id]||!skin)return null
+ const bones=skin.skeleton.bones,travel=ranges[id[1]]
  const articulated=pilot&&(id==='wn'||id==='bp')
- const cacheKey=articulated?id+'-fight':id
- let geo=cache.get(cacheKey)
- if(!geo){
-  geo=src.geometry.clone()
-  if(id==='wn'){geo.rotateY(Math.PI/2);geo.translate(0,0,-.215)}
-  const p=geo.attributes.position,ids=[],weights=[]
-  for(let i=0;i<p.count;i++){
-   const x=p.getX(i),y=p.getY(i),d=p.getZ(i),u=Math.abs(x),a=x<0?3:7
-   let arm=fade(u,sx*.76+Math.max(0,sy-y)*.24,.034)*fade(y,Math.max(.23,ey-.196),.04)*(1-fade(y,sy+.07,.055))
-   let head=fade(y,neck,.04)
-   if(id[1]==='p'&&x>.17&&y>.21&&y<.64&&d>z)arm=1
-   if(id==='wn'&&d<-.085){arm=0;head=0}
-   if(id[1]==='k'&&(u>.08||y>.82))head=0
-   let elbow=id[1]==='p'&&x>0?0:1-fade(y,ey,.055)
-   const seed=articulated&&id==='bp'
-   if(seed){
-    // Exclude the left gauntlet and the rim of the right shield from the thighs.
-    const plate=x>.17&&d>.085&&y>.195&&y<.68
-    if(plate){arm=1;elbow=0;head=0}
-    else arm*=fade(u,.203,.034)
-   }
-   const general=!articulated&&id!=='wn'
-   const shape=general?fit.weights(x,y,d,hip,sy,ey):null
-   if(shape){arm=shape.arm;elbow=shape.elbow}
-   let w=Array(15).fill(0)
-   w[a]=arm*(1-elbow);w[a+1]=arm*elbow;w[2]=(1-arm)*head
-   let rem=(1-arm)*(1-head),legs=id==='wn'?(1-fade(y,hip,.07))*fade(u,.024,.03):0
-   if(seed)legs=(1-fade(y,.345,.049))*fade(u,.029,.023)
-   if(shape)legs=shape.leg
-   let knee=fade(y,seed?.193:fit.knee,articulated?.045:.047)
-   const legBase=id[1]==='q'?(d<.004?3:7):a
-   w[legBase+2]=rem*legs*knee;w[legBase+3]=rem*legs*(1-knee)
-   w[1]=rem*(1-legs)*fade(y,hip+.055,.09);w[0]=rem*(1-legs)-w[1]
-   {
-    const foot=legBase===3?11:12,hand=a===3?13:14
-    w[foot]=w[legBase+3]*(1-fade(y,seed?.082:.078,.027))
-    w[legBase+3]-=w[foot]
-    w[hand]=(id[1]==="p"&&x>0&&!seed?.18:1)*w[a+1]*(shape?.hand??(1-fade(y,seed?.327:fit.wrist,.024)))
-    w[a+1]-=w[hand]
-   }
-   const top=w.map((_,j)=>j).sort((a,b)=>w[b]-w[a]).slice(0,4)
-   let sum=top.reduce((s,j)=>s+w[j],0)
-   ids.push(...top);weights.push(...top.map(j=>Math.max(0,w[j])/sum))
-  }
-  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4))
-  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
-  if(!articulated)smoothWeights(geo)
-  cache.set(cacheKey,geo)
- }
- const skin=new T.SkinnedMesh(geo,src.material),bones=[],positions=[]
- function bone(name,parent,x,y,d){
-  const o=new T.Bone();o.name=name
-  positions.push(new T.Vector3(x,y,d));o.position.copy(positions.at(-1))
-  if(parent>=0)o.position.sub(positions[parent])
-  ;(bones[parent]||skin).add(o);bones.push(o)
- }
- bone('Hips',-1,0,hip,z);bone('Spine',0,0,hip+.07,z);bone('Head',1,0,neck,z)
- for(const s of [-1,1]){
-  let side=s<0?'R':'L',b=bones.length
-  if(id[1]==='q'){
-   bone(side+'Arm',1,s*.102,.782,-.035)
-   bone(side+'Elbow',b,s*.152,s<0?.665:.654,s<0?-.012:-.046)
-  }else{bone(side+'Arm',1,s*sx,sy,z);bone(side+'Elbow',b,s*(sx+.062),ey,z)}
-  if(articulated&&id==='bp'){
-   bone(side+'Thigh',0,s*.106,.35,s<0?-.116:.018)
-   bone(side+'Shin',b+2,s*.139,.19,s<0?-.12:.025)
-  }else{
-   const [kx,kz]=fit.joint(s,false)
-   bone(side+'Thigh',0,s*(id[1]==='q'?.052:.09),hip,id[1]==='q'?s*.052:z);bone(side+'Shin',b+2,articulated?s*.14:kx,fit.knee,articulated?z:kz)
-  }
- }
- {
-  const seed=articulated&&id==='bp'
-  for(const s of [-1,1])bone(s<0?'RFoot':'LFoot',s<0?6:10,s*(seed?.146:articulated?.215:s*fit.joint(s,true)[0]),.078,seed?(s<0?-.195:.018):articulated?-.018:fit.joint(s,true)[1])
-  if(id[1]==='q'){
-   bone('RHand',4,-.157,.66,.098)
-   bone('LHand',8,.164,.548,-.028)
-  }else for(const s of [-1,1])bone(s<0?'RHand':'LHand',s<0?4:8,s*(seed?.284:articulated?.24:sx+.094),seed?.327:articulated?.48:fit.wrist,seed?(s<0?-.177:.14):articulated?.105:z+.075)
- }
- skin.bind(new T.Skeleton(bones));skin.frustumCulled=false
- src.parent.add(skin);src.removeFromParent()
+ skin.frustumCulled=false
  return (t,attack,action='duel',seconds=0,opponent=null,fall=false)=>{
   // Reset every secondary axis before sampling. Pivot angles must never
   // accumulate when the same frame is sampled twice.
@@ -184,6 +93,7 @@ export function rig(obj,key,pilot=false){
     bones[14].rotation.z+=.38*sweep-.24*release
     if(queen){
      bones[3].rotation.z-=.29*catchLeft+.4*release
+     if(!attack)bones[3].rotation.y+=-.83*catchLeft+.68*sweep
      bones[3].rotation.x-=attack?.24*sweep:.57*sweep
      bones[4].rotation.x-=.41*catchLeft+(attack?.12:.51)*sweep
      bones[13].rotation.z-=.38*catchLeft
@@ -193,17 +103,6 @@ export function rig(obj,key,pilot=false){
    bones[12].rotation.set(-.58*(bones[9].rotation.x+bones[10].rotation.x),0,0)
    bones[13].rotation.set(-.23*guard+.16*push,0,.09*shift)
    bones[14].rotation.set(.13*guard-.15*push,0,0)
-  }
-  if(id[1]==='q'&&action==='duel'&&opponent){
-   // The forearm already points forward at rest. Extend from the elbow
-   // as the shoulder rises so the palm stays directed at the opponent.
-   const lift=ramp(.19,.35)-ramp(.36,.48)
-   const cast=ramp(.36,.505)-ramp(.53,.69)
-   bones[3].rotation.x=-.22*lift-.88*cast
-   bones[4].rotation.x=-.14*lift+.78*cast
-   bones[3].rotation.z-=.38*lift
-   bones[3].rotation.y=-.48*lift+.18*cast
-   bones[13].rotation.x+=.28*lift-.32*cast
   }
   if(fall&&!attack){
    // Shoulder takes the hit, neck follows, then the supporting knee folds.
@@ -256,6 +155,17 @@ export function rig(obj,key,pilot=false){
     transfer(bones,id[1],attack?advance:recover,attack?recover:advance,
       pulse(.292,.374,.454)+.63*pulse(.47,.53,.605))
    }
+  }
+  // Bring the arms in from the sculpted A pose. Rotate in the local
+  // sagittal plane after closing the shoulders, retaining a free wrist.
+  const ready=action==='idle'?.5:1
+  for(const side of [-1,1]){
+   const upper=bones[side<0?3:7],lower=bones[side<0?4:8]
+   const reach=side<0?strike:0
+   upper.rotation.z-=side*(id[1]==='r'?.22:.39)*ready
+   upper.rotation.y-=side*(.21*ready-.18*reach)
+   lower.rotation.z=-side*.16*ready
+   lower.rotation.x-=.31*ready*(1-reach)
   }
  }
 }

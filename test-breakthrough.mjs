@@ -1,28 +1,22 @@
 import {stature} from './src/stature.js'
 import * as T from 'three'
-import {readFileSync} from 'node:fs'
+import {guardian} from './test-guardian.mjs'
 import assert from 'node:assert/strict'
 import {rig} from './src/rig.js'
 import {pilotTime,duration,breakthrough} from './src/breakthrough.js'
 assert.ok(Math.abs(stature.p/stature.n-.68)<.01)
 assert.ok(stature.p<stature.r && stature.r<stature.b && stature.b<stature.n && stature.n<stature.q && stature.q<stature.k)
-function load(key){
- const b=readFileSync('public/models/'+key+'g.glb'),len=b.readUInt32LE(12)
- const j=JSON.parse(b.subarray(20,20+len))
- const a=j.accessors[j.meshes[0].primitives[0].attributes.POSITION],v=j.bufferViews[a.bufferView]
- const pos=new Float32Array(3*a.count)
- for(let i=0;i<a.count;i++)for(let k=0;k<3;k++)pos[i*3+k]=b.readFloatLE(28+len+(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+4*k)
- const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pos,3))
- const parent=new T.Group();parent.add(new T.Mesh(geo))
+async function load(key){
+ const parent=await guardian(key)
  const actor=new T.Group()
  actor.pose=rig(parent,key+'g',true)
  const bounds=new T.Box3().setFromObject(parent,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()),scale=stature[key[1]]/size.y
  parent.scale.setScalar(scale);parent.position.set(-center.x,-bounds.min.y,-center.z).multiplyScalar(scale)
- actor.add(parent);actor.skin=parent.children[0]
+ actor.add(parent);actor.skin=parent.getObjectByProperty('isSkinnedMesh',true)
  assert.equal(actor.skin.skeleton.bones.length,15)
  return actor
 }
-const l=load('wn'),r=load('bp'),cam=new T.PerspectiveCamera(36,1,.05,100),duel=new T.Group()
+const l=await load('wn'),r=await load('bp'),cam=new T.PerspectiveCamera(36,1,.05,100),duel=new T.Group()
 duel.add(l,r)
 const play=breakthrough(duel,l,r)
 function sample(s){

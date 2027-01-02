@@ -8,23 +8,13 @@ import {stature} from './src/stature.js'
 import {reaction} from './src/barrier.js'
 import {counterPose} from './src/counter.js'
 import * as T from 'three'
-import {readFileSync} from 'node:fs'
+import {guardian} from './test-guardian.mjs'
 import assert from 'node:assert/strict'
 import {rig,labels} from './src/rig.js'
 for(const key of Object.keys(labels)){
- const b=readFileSync('public/models/'+key+'g.glb'),len=b.readUInt32LE(12)
- const j=JSON.parse(b.subarray(20,20+len))
- const a=j.accessors[j.meshes[0].primitives[0].attributes.POSITION],v=j.bufferViews[a.bufferView]
- const pos=new Float32Array(3*a.count)
- for(let i=0;i<a.count;i++)for(let k=0;k<3;k++)pos[i*3+k]=b.readFloatLE(28+len+(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||12)+4*k)
- const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pos,3))
- const index=j.accessors[j.meshes[0].primitives[0].indices],view=j.bufferViews[index.bufferView]
- const Type=index.componentType===5123?Uint16Array:Uint32Array
- const offset=b.byteOffset+28+len+(view.byteOffset||0)+(index.byteOffset||0)
- geo.setIndex(new T.BufferAttribute(new Type(b.buffer,offset,index.count),1))
- geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(2*a.count),2))
- const parent=new T.Group();parent.add(new T.Mesh(geo))
- const pose=rig(parent,key+'g'),mesh=parent.children[0]
+ const parent=await guardian(key)
+ const pose=rig(parent,key+'g'),mesh=parent.getObjectByProperty('isSkinnedMesh',true)
+ const a=mesh.geometry.attributes.position,pos=a.array
  assert.equal(mesh.skeleton.bones.length,15)
  parent.updateMatrixWorld(true)
  const pt=new T.Vector3(),weights=new T.Vector4()
@@ -49,7 +39,7 @@ for(const key of Object.keys(labels)){
    const ids=[]
    for(let i=0;i<a.count;i++){
     const x=side*pos[i*3],y=pos[i*3+1],z=pos[i*3+2]
-    if(side<0?x>.119&&z>.127&&y>.63&&y<.715:x>.158&&x<.193&&y>.475&&y<.52&&z>-.065&&z<-.023)ids.push(i)
+    if(x>.235&&y>.48&&y<.545)ids.push(i)
    }
    assert(ids.length>10)
    for(const attack of [true,false]){
@@ -81,7 +71,7 @@ for(const key of Object.keys(labels)){
  const attrs=mesh.geometry.attributes
  for(let i=0;i<a.count;i++){
   if(attrs.position.getY(i)>.1)continue
-  const side=key[1]==='q'?Number(attrs.position.getZ(i)>.004):attrs.skinIndex.getX(i)-11
+  const side=Number(attrs.position.getX(i)>0)
   if(boots[side])boots[side].push(i)
  }
  const gait=[.08,.207,.31,.421,.586].map(t=>{
